@@ -401,6 +401,8 @@
       flex-wrap: wrap;
     }
 
+    .score-slider-row .score-select { flex: 1; min-width: 120px; max-width: 380px; }   /* iter-015: volby s definicí známky */
+
     .score-slider-row .criterion-label {
       min-width: 130px;
       font-size: var(--font-size-sm);
@@ -721,6 +723,18 @@
       .score-slider-row input[type="range"] {
         max-width: 100%;
       }
+
+      /* iter-015 T-007: známka s definicí přes celou šířku, řádky kritérií ve výsledku se zalomí */
+      .score-slider-row .score-select { flex-basis: 100%; max-width: none; }
+      .partial-scores-list .result-row { flex-wrap: wrap; }
+      .partial-scores-list .result-row-value { white-space: normal; }
+      /* iter-015 T-011 Q2: hlavička mřížky složená do řádků jako řádky kritérií; mřížka bez vnitřního rámečku,
+         aby select známky dostal plnou šířku karty a nejdelší definice (CZ i EN) se do něj vešla */
+      .criteria-grid { padding: 0; border: none; background: none; }
+      .criteria-grid-header { flex-direction: column; align-items: flex-start; gap: var(--space-xs); }
+      .criteria-grid-header .col-criterion, .criteria-grid-header .col-score { min-width: 0; max-width: none; flex: none; text-align: left; }
+      .criteria-grid-header .col-val { display: none; }
+      .score-slider-row .score-select { font-size: var(--font-size-sm); padding-left: var(--space-xs); padding-right: var(--space-xs); }
     }
 
     /* ===== D2/D2b: odkazy mezi nástroji a přenos hodnot (T-016) ===== */
@@ -752,6 +766,22 @@
     .btn-copy-result:hover { background: var(--color-accent); color: var(--color-accent-text, var(--color-primary)); }
     .btn-copy-result:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
     .copy-result-status { margin: 0; font-size: var(--font-size-sm); color: var(--color-text-muted); }
+    /* ===== iter-015: společný vzor (metodika, příklad) a 3a ===== */
+    .method { margin-top: var(--space-md); border-top: 1px solid var(--color-border); padding-top: var(--space-sm); font-size: var(--font-size-sm); }
+    .method > summary { cursor: pointer; font-weight: 600; padding: var(--space-xs) 0; }
+    .method > summary:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+    .method-body > * + * { margin-top: var(--space-sm); }
+    .method-body { margin-top: var(--space-sm); color: var(--color-text); }
+    .method-formula { background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-sm) var(--space-md); }
+    .method-formula-title { color: var(--color-text-muted); font-weight: 600; }
+    .form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
+    .t3a-text { max-width: 100%; }
+    textarea.t3a-text { resize: vertical; }
+    .weight-share { font-size: var(--font-size-sm); color: var(--color-text-muted); white-space: nowrap; min-width: 6.5em; }
+    .result-context { font-weight: 600; margin: 0 0 var(--space-xs); }
+    .result-meta { margin: var(--space-xs) 0; font-size: var(--font-size-sm); color: var(--color-text); }
+    .result-note { margin: var(--space-sm) 0 0; font-size: var(--font-size-sm); color: var(--color-text-muted); }
+    .risk-badge[hidden], .currency-switcher[hidden] { display: none; }
   </style>
 </head>
 <body>
@@ -759,7 +789,7 @@
   <!-- HEADER -->
   <header>
     <svg id="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 148.163 28.4534" role="img" aria-label="Procuppa"><g><g><path d="M11.569,11.2632c-.6381.0075-1.0349.6975-.7216,1.2547l7.802,13.8774c.2352.4185-.0665.9357-.5458.9357h-8.9926c-.226,0-.4346-.1223-.5457-.3194L.0815,11.9215c-.2352-.4185.0665-.9357.5457-.9357h8.2121c1.1317-.0133,2.1706-.6299,2.7263-1.6178L16.6304.3604c.1251-.2227.3607-.3604.6156-.3604h8.8079c.5406,0,.8812.5838.6156,1.0559l-5.5366,9.8459c-.1251.2227-.3606.3604-.6156.3604h-8.948v.001h-.0003Z" style="fill:#fdd757;"/><path d="M34.1531,24.0212V5.1582h8.2839c2.1897,0,3.8253.6332,4.9334,1.7676,1.0552,1.0817,1.6884,2.559,1.6884,4.3003,0,3.5615-2.348,5.9622-6.3052,5.9622h-4.6432v6.8329h-3.9573ZM38.1104,8.4824v5.5929h3.9572c2.005,0,3.0603-1.108,3.0603-2.8229,0-1.7675-1.108-2.7701-3.0075-2.7701h-4.01ZM53.5891,10.4874v2.1633h.0791c.8178-1.5302,1.7412-2.3216,3.3241-2.3216.3957,0,.6332.0264.8442.1055v3.1394h-.0791c-2.348-.2374-4.0364,1.0025-4.0364,3.8518v6.5954h-3.588v-13.5338h3.4561ZM64.8788,24.417c-4.1947,0-7.0703-3.1131-7.0703-7.1495s2.8756-7.1495,7.0703-7.1495,7.0704,3.1131,7.0704,7.1495-2.8757,7.1495-7.0704,7.1495ZM64.8788,21.6733c2.1897,0,3.4297-1.7676,3.4297-4.4058s-1.24-4.4322-3.4297-4.4322c-2.216,0-3.4296,1.794-3.4296,4.4322s1.2136,4.4058,3.4296,4.4058ZM79.3682,24.417c-4.2738,0-6.9384-3.1131-6.9384-7.1495s2.6382-7.1495,6.7538-7.1495c3.5087,0,5.672,2.0314,6.1469,4.9598h-3.5088c-.2374-1.1872-1.1608-2.0842-2.4799-2.0842-2.1633,0-3.2713,1.6621-3.2713,4.2739,0,2.559,1.0289,4.2738,3.2186,4.2738,1.451,0,2.4799-.765,2.7173-2.2952h3.456c-.2374,2.8756-2.4799,5.1709-6.0942,5.1709ZM98.5035,24.0212h-3.456v-1.5829h-.0792c-.9233,1.24-1.9786,1.9523-3.8781,1.9523-3.0075,0-4.696-1.9259-4.696-4.8807v-9.0225h3.5616v8.4158c0,1.5829.7123,2.4535,2.2424,2.4535,1.6885,0,2.7174-1.2664,2.7174-3.0603v-7.809h3.5879v13.5338ZM100.297,28.4534V10.4874h3.456v1.6884h.079c.87-1.1872,2.137-2.0578,3.983-2.0578,3.588,0,5.884,2.9284,5.884,7.1495,0,4.3794-2.375,7.1495-5.857,7.1495-1.9,0-3.14-.7651-3.905-1.9259h-.052v5.9623h-3.588ZM107.077,21.4358c1.82,0,2.981-1.5037,2.981-4.0628s-.897-4.353-3.113-4.353c-2.243,0-3.14,1.9259-3.14,4.353,0,2.4535,1.135,4.0628,3.272,4.0628ZM114.841,28.4534V10.4874h3.456v1.6884h.079c.87-1.1872,2.137-2.0578,3.983-2.0578,3.588,0,5.884,2.9284,5.884,7.1495,0,4.3794-2.375,7.1495-5.857,7.1495-1.9,0-3.14-.7651-3.905-1.9259h-.052v5.9623h-3.588ZM121.621,21.4358c1.82,0,2.981-1.5037,2.981-4.0628s-.897-4.353-3.113-4.353c-2.243,0-3.14,1.9259-3.14,4.353,0,2.4535,1.135,4.0628,3.272,4.0628ZM137.906,24.0212c-.211-.2638-.343-.8969-.422-1.5037h-.053c-.686,1.0289-1.662,1.8203-3.984,1.8203-2.77,0-4.722-1.451-4.722-4.1419,0-2.9812,2.427-3.9309,5.435-4.353,2.242-.3166,3.271-.5013,3.271-1.5302,0-.9761-.765-1.6093-2.269-1.6093-1.688,0-2.506.6068-2.612,1.8995h-3.192c.106-2.3743,1.873-4.4585,5.831-4.4585,4.062,0,5.698,1.8203,5.698,4.9862v6.8856c0,1.0289.158,1.6357.475,1.8731v.1319h-3.456ZM134.318,21.8315c2.058,0,3.192-1.2663,3.192-2.5854v-2.0314c-.633.3694-1.609.5804-2.506.7915-1.873.4221-2.796.8442-2.796,2.1105s.844,1.7148,2.11,1.7148Z"/><path d="M145.163,13.1927c-1.651,0-3-1.3066-3-3.1,0-1.7806,1.349-3.1,3-3.1,1.652,0,3,1.3194,3,3.1,0,1.7934-1.348,3.1-3,3.1ZM145.163,12.7443c1.437,0,2.484-1.1144,2.484-2.6516,0-1.5244-1.047-2.6517-2.484-2.6517s-2.483,1.1273-2.483,2.6517c0,1.5372,1.046,2.6516,2.483,2.6516ZM143.991,11.6939v-3.2793h1.487c.593,0,1.021.3843,1.021.9223,0,.3715-.189.6789-.605.7814v.0128c.316.0897.467.269.505.6661.05.4612.025.807.138.8583v.0384h-.617c-.089-.0384-.126-.4099-.139-.7558-.013-.3458-.214-.5636-.618-.5636h-.529v1.3194h-.643ZM144.634,8.9526v.9223h.706c.353,0,.529-.1922.529-.4612s-.176-.4612-.529-.4612h-.706Z"/></g></g></svg>
-    <div class="currency-switcher">
+    <div class="currency-switcher" id="currency-switcher">
       <button onclick="setCurrency('CZK')" class="btn-currency active" data-currency="CZK">Kč</button>
       <button onclick="setCurrency('EUR')" class="btn-currency" data-currency="EUR">EUR</button>
       <button onclick="setCurrency('USD')" class="btn-currency" data-currency="USD">USD</button>
@@ -796,43 +826,57 @@
   <!-- MAIN PANELS -->
   <main>
 
-    <!-- ===== TAB 3a: SCORECARD ===== -->
+    <!-- ===== TAB 3a: HODNOCENÍ VÝKONU DODAVATELE (iter-015 T-007, Word 2026-12-07) ===== -->
     <section id="tab-3a" class="tool-panel active" role="tabpanel" aria-labelledby="tab-btn-3a">
       <h1 data-i18n="panel3a_heading">Scorecard hodnocení dodavatelů</h1>
 
       <div class="tool-card">
         <h2 data-i18n="t3a_title">Hodnocení dodavatele</h2>
-        <p class="tool-desc" data-i18n="t3a_desc">
-          Ohodnoťte dodavatele v 5 kritériích (skóre 1–5, nebo ponechte „neověřeno“) a nastavte váhy (1–3, váha 0 kritérium vyřadí). Celkové skóre a verdikt se ukážou, až když jsou ohodnocena všechna kritéria s kladnou vahou. Závažné selhání a slabá kvalita se ukážou jako samostatné upozornění, průměr nemění.
-        </p>
+        <p class="tool-desc" data-i18n="t3a_desc">Hodnoťte skutečně dodané plnění za stejné období. Známka 3 znamená splnění dohodnutého standardu.</p>
 
-        <!-- Criteria grid header -->
+        <!-- Dodavatel, období a podklady: nepovinný text, prázdné = „neuvedeno“ ve výsledku (O9, O10) -->
+        <div class="input-group">
+          <label for="t3a-supplier" data-i18n="t3a_supplier">Dodavatel</label>
+          <input type="text" id="t3a-supplier" class="input-field t3a-text" autocomplete="off" oninput="calcScorecard()">
+        </div>
+        <div class="input-group">
+          <label for="t3a-period" data-i18n="t3a_period">Hodnocené období</label>
+          <input type="text" id="t3a-period" class="input-field t3a-text" autocomplete="off" oninput="calcScorecard()">
+        </div>
+        <div class="input-group">
+          <label for="t3a-evidence" data-i18n="t3a_evidence">Podklady</label>
+          <input type="text" id="t3a-evidence" class="input-field t3a-text" autocomplete="off" aria-describedby="t3a-evidence-help" oninput="calcScorecard()">
+          <span class="field-hint" id="t3a-evidence-help" data-i18n="t3a_evidence_help">Z čeho hodnocení vychází, např. reklamace, report včasnosti dodávek, zápisy z jednání. Hodnoťte doložené plnění proti dohodnutým cílům.</span>
+        </div>
+
+        <!-- Kritéria: známka s definicí (O8) a poměrová váha s podílem pod polem (F13) -->
         <div class="criteria-grid">
           <div class="criteria-grid-header">
             <span class="col-criterion" data-i18n="t3a_col_criterion">Kritérium</span>
-            <span class="col-score" data-i18n="t3a_col_score">Skóre (1–5)</span>
+            <span class="col-score" data-i18n="t3a_col_score">Známka (1–5)</span>
             <span class="col-val"></span>
-            <span class="col-weight" data-i18n="t3a_col_weight">Váha (1–3)</span>
+            <span class="col-weight" data-i18n="t3a_col_weight">Váha (poměrová)</span>
           </div>
 
           <!-- Kritérium 1: Cena -->
           <div class="score-slider-row">
             <span class="criterion-label" data-i18n="t3a_crit_price">Cena</span>
-            <select id="t3a-score-0" class="select-field score-select" style="flex:1; min-width:120px; max-width:200px;"
-                    aria-label="Skóre – Cena" data-i18n-aria-label="t3a_s_price_aria" onchange="calcScorecard()">
+            <select id="t3a-score-0" class="select-field score-select"
+                    aria-label="Známka – Cena" data-i18n-aria-label="t3a_s_price_aria" onchange="calcScorecard()">
               <option value="" data-i18n="t3a_opt_unverified">— neověřeno —</option>
-              <option value="1">1</option>
-              <option value="2">2</option>
-              <option value="3">3</option>
-              <option value="4">4</option>
-              <option value="5">5</option>
+              <option value="1" data-i18n="t3a_grade_1">1 – zásadní nesplnění</option>
+              <option value="2" data-i18n="t3a_grade_2">2 – opakované nebo významné odchylky</option>
+              <option value="3" data-i18n="t3a_grade_3">3 – plní sjednaný standard</option>
+              <option value="4" data-i18n="t3a_grade_4">4 – doloženě jej překračuje</option>
+              <option value="5" data-i18n="t3a_grade_5">5 – výrazně a soustavně jej překračuje</option>
             </select>
             <div class="weight-group">
               <label for="t3a-weight-0" data-i18n="t3a_weight_label">váha</label>
-              <input type="text" inputmode="decimal" autocomplete="off" id="t3a-weight-0" class="weight-input" value="2"
-                     aria-describedby="t3a-weight-0-err"
+              <input type="text" inputmode="decimal" autocomplete="off" id="t3a-weight-0" class="weight-input"
+                     aria-describedby="t3a-weight-0-share t3a-weight-0-err"
                      oninput="calcScorecard()"
                      aria-label="Váha – Cena" data-i18n-aria-label="t3a_w_price_aria">
+              <span class="weight-share" id="t3a-weight-0-share"></span>
               <span id="t3a-weight-0-err" class="error-msg" role="alert"></span>
             </div>
           </div>
@@ -840,21 +884,22 @@
           <!-- Kritérium 2: Kvalita -->
           <div class="score-slider-row">
             <span class="criterion-label" data-i18n="t3a_crit_quality">Kvalita</span>
-            <select id="t3a-score-1" class="select-field score-select" style="flex:1; min-width:120px; max-width:200px;"
-                    aria-label="Skóre – Kvalita" data-i18n-aria-label="t3a_s_quality_aria" onchange="calcScorecard()">
+            <select id="t3a-score-1" class="select-field score-select"
+                    aria-label="Známka – Kvalita" data-i18n-aria-label="t3a_s_quality_aria" onchange="calcScorecard()">
               <option value="" data-i18n="t3a_opt_unverified">— neověřeno —</option>
-              <option value="1">1</option>
-              <option value="2">2</option>
-              <option value="3">3</option>
-              <option value="4">4</option>
-              <option value="5">5</option>
+              <option value="1" data-i18n="t3a_grade_1">1 – zásadní nesplnění</option>
+              <option value="2" data-i18n="t3a_grade_2">2 – opakované nebo významné odchylky</option>
+              <option value="3" data-i18n="t3a_grade_3">3 – plní sjednaný standard</option>
+              <option value="4" data-i18n="t3a_grade_4">4 – doloženě jej překračuje</option>
+              <option value="5" data-i18n="t3a_grade_5">5 – výrazně a soustavně jej překračuje</option>
             </select>
             <div class="weight-group">
               <label for="t3a-weight-1" data-i18n="t3a_weight_label">váha</label>
-              <input type="text" inputmode="decimal" autocomplete="off" id="t3a-weight-1" class="weight-input" value="3"
-                     aria-describedby="t3a-weight-1-err"
+              <input type="text" inputmode="decimal" autocomplete="off" id="t3a-weight-1" class="weight-input"
+                     aria-describedby="t3a-weight-1-share t3a-weight-1-err"
                      oninput="calcScorecard()"
                      aria-label="Váha – Kvalita" data-i18n-aria-label="t3a_w_quality_aria">
+              <span class="weight-share" id="t3a-weight-1-share"></span>
               <span id="t3a-weight-1-err" class="error-msg" role="alert"></span>
             </div>
           </div>
@@ -862,21 +907,22 @@
           <!-- Kritérium 3: Dodávky -->
           <div class="score-slider-row">
             <span class="criterion-label" data-i18n="t3a_crit_delivery">Dodávky</span>
-            <select id="t3a-score-2" class="select-field score-select" style="flex:1; min-width:120px; max-width:200px;"
-                    aria-label="Skóre – Dodávky" data-i18n-aria-label="t3a_s_delivery_aria" onchange="calcScorecard()">
+            <select id="t3a-score-2" class="select-field score-select"
+                    aria-label="Známka – Dodávky" data-i18n-aria-label="t3a_s_delivery_aria" onchange="calcScorecard()">
               <option value="" data-i18n="t3a_opt_unverified">— neověřeno —</option>
-              <option value="1">1</option>
-              <option value="2">2</option>
-              <option value="3">3</option>
-              <option value="4">4</option>
-              <option value="5">5</option>
+              <option value="1" data-i18n="t3a_grade_1">1 – zásadní nesplnění</option>
+              <option value="2" data-i18n="t3a_grade_2">2 – opakované nebo významné odchylky</option>
+              <option value="3" data-i18n="t3a_grade_3">3 – plní sjednaný standard</option>
+              <option value="4" data-i18n="t3a_grade_4">4 – doloženě jej překračuje</option>
+              <option value="5" data-i18n="t3a_grade_5">5 – výrazně a soustavně jej překračuje</option>
             </select>
             <div class="weight-group">
               <label for="t3a-weight-2" data-i18n="t3a_weight_label">váha</label>
-              <input type="text" inputmode="decimal" autocomplete="off" id="t3a-weight-2" class="weight-input" value="2"
-                     aria-describedby="t3a-weight-2-err"
+              <input type="text" inputmode="decimal" autocomplete="off" id="t3a-weight-2" class="weight-input"
+                     aria-describedby="t3a-weight-2-share t3a-weight-2-err"
                      oninput="calcScorecard()"
                      aria-label="Váha – Dodávky" data-i18n-aria-label="t3a_w_delivery_aria">
+              <span class="weight-share" id="t3a-weight-2-share"></span>
               <span id="t3a-weight-2-err" class="error-msg" role="alert"></span>
             </div>
           </div>
@@ -884,21 +930,22 @@
           <!-- Kritérium 4: Komunikace -->
           <div class="score-slider-row">
             <span class="criterion-label" data-i18n="t3a_crit_comm">Komunikace</span>
-            <select id="t3a-score-3" class="select-field score-select" style="flex:1; min-width:120px; max-width:200px;"
-                    aria-label="Skóre – Komunikace" data-i18n-aria-label="t3a_s_comm_aria" onchange="calcScorecard()">
+            <select id="t3a-score-3" class="select-field score-select"
+                    aria-label="Známka – Komunikace" data-i18n-aria-label="t3a_s_comm_aria" onchange="calcScorecard()">
               <option value="" data-i18n="t3a_opt_unverified">— neověřeno —</option>
-              <option value="1">1</option>
-              <option value="2">2</option>
-              <option value="3">3</option>
-              <option value="4">4</option>
-              <option value="5">5</option>
+              <option value="1" data-i18n="t3a_grade_1">1 – zásadní nesplnění</option>
+              <option value="2" data-i18n="t3a_grade_2">2 – opakované nebo významné odchylky</option>
+              <option value="3" data-i18n="t3a_grade_3">3 – plní sjednaný standard</option>
+              <option value="4" data-i18n="t3a_grade_4">4 – doloženě jej překračuje</option>
+              <option value="5" data-i18n="t3a_grade_5">5 – výrazně a soustavně jej překračuje</option>
             </select>
             <div class="weight-group">
               <label for="t3a-weight-3" data-i18n="t3a_weight_label">váha</label>
-              <input type="text" inputmode="decimal" autocomplete="off" id="t3a-weight-3" class="weight-input" value="1"
-                     aria-describedby="t3a-weight-3-err"
+              <input type="text" inputmode="decimal" autocomplete="off" id="t3a-weight-3" class="weight-input"
+                     aria-describedby="t3a-weight-3-share t3a-weight-3-err"
                      oninput="calcScorecard()"
                      aria-label="Váha – Komunikace" data-i18n-aria-label="t3a_w_comm_aria">
+              <span class="weight-share" id="t3a-weight-3-share"></span>
               <span id="t3a-weight-3-err" class="error-msg" role="alert"></span>
             </div>
           </div>
@@ -906,24 +953,26 @@
           <!-- Kritérium 5: Flexibilita -->
           <div class="score-slider-row">
             <span class="criterion-label" data-i18n="t3a_crit_flex">Flexibilita</span>
-            <select id="t3a-score-4" class="select-field score-select" style="flex:1; min-width:120px; max-width:200px;"
-                    aria-label="Skóre – Flexibilita" data-i18n-aria-label="t3a_s_flex_aria" onchange="calcScorecard()">
+            <select id="t3a-score-4" class="select-field score-select"
+                    aria-label="Známka – Flexibilita" data-i18n-aria-label="t3a_s_flex_aria" onchange="calcScorecard()">
               <option value="" data-i18n="t3a_opt_unverified">— neověřeno —</option>
-              <option value="1">1</option>
-              <option value="2">2</option>
-              <option value="3">3</option>
-              <option value="4">4</option>
-              <option value="5">5</option>
+              <option value="1" data-i18n="t3a_grade_1">1 – zásadní nesplnění</option>
+              <option value="2" data-i18n="t3a_grade_2">2 – opakované nebo významné odchylky</option>
+              <option value="3" data-i18n="t3a_grade_3">3 – plní sjednaný standard</option>
+              <option value="4" data-i18n="t3a_grade_4">4 – doloženě jej překračuje</option>
+              <option value="5" data-i18n="t3a_grade_5">5 – výrazně a soustavně jej překračuje</option>
             </select>
             <div class="weight-group">
               <label for="t3a-weight-4" data-i18n="t3a_weight_label">váha</label>
-              <input type="text" inputmode="decimal" autocomplete="off" id="t3a-weight-4" class="weight-input" value="1"
-                     aria-describedby="t3a-weight-4-err"
+              <input type="text" inputmode="decimal" autocomplete="off" id="t3a-weight-4" class="weight-input"
+                     aria-describedby="t3a-weight-4-share t3a-weight-4-err"
                      oninput="calcScorecard()"
                      aria-label="Váha – Flexibilita" data-i18n-aria-label="t3a_w_flex_aria">
+              <span class="weight-share" id="t3a-weight-4-share"></span>
               <span id="t3a-weight-4-err" class="error-msg" role="alert"></span>
             </div>
           </div>
+          <p class="field-hint" id="t3a-weights-note" data-i18n="t3a_weights_note">Výchozí váhy lze upravit. Váha 0 kritérium vyřadí.</p>
         </div><!-- /criteria-grid -->
 
         <!-- T3-4: závažné selhání (průměr nemění, ukáže se jako samostatné upozornění) -->
@@ -935,32 +984,74 @@
             <option value="yes" data-i18n="t3a_opt_serious_yes">Ano, došlo</option>
           </select>
         </div>
+        <!-- Plán nápravy jen při „Ano“ (O7): prázdný = upozornění, skóre se dál počítá -->
+        <div class="input-group" id="t3a-plan-group" hidden>
+          <label for="t3a-plan" data-i18n="t3a_plan">Plán nápravy</label>
+          <textarea id="t3a-plan" class="input-field t3a-text" rows="3" aria-describedby="t3a-plan-help" oninput="calcScorecard()"></textarea>
+          <span class="field-hint" id="t3a-plan-help" data-i18n="t3a_plan_help">Kdo selhání řeší, jaké je ochranné opatření a do kdy.</span>
+        </div>
 
         <!-- Error: totalWeight = 0 -->
         <span id="t3a-weight-err" class="error-msg" role="alert"></span>
 
+        <div class="form-actions">
+          <button type="button" class="btn-reset" id="t3a-reset" data-i18n="btn_reset">Resetovat</button>
+          <button type="button" class="btn-reset" id="t3a-example" data-i18n="example_load">Načíst příklad</button>
+        </div>
+
+        <details class="method" id="t3a-method">
+          <summary data-i18n="method_summary">Metodika výpočtu</summary>
+          <div class="method-body">
+            <div class="method-formula">
+              <p class="method-formula-title" data-i18n="t3a_method_grades_title">Známky a podklady</p>
+              <p data-i18n="t3a_method_grades">1 = zásadní nesplnění; 2 = opakované nebo významné odchylky; 3 = plní sjednaný standard; 4 = doloženě jej překračuje; 5 = výrazně a soustavně jej překračuje. Cena se vztahuje ke srovnatelnému rozsahu, kvalita ke shodě, dodávky k termínu a úplnosti, komunikace k dohodnutým reakcím a flexibilita k dohodnutým změnám.</p>
+            </div>
+            <div class="method-formula">
+              <p class="method-formula-title" data-i18n="t3a_method_sum_title">Vážený souhrn</p>
+              <p data-i18n="t3a_method_sum">Body kritéria = (známka − 1) / 4 × 100. Celkem = Σ(váha × body) / Σ vah. Pokrytí = součet vah ověřených známek / součet všech kladných vah. Celkové skóre vzniká až při pokrytí 100 %. Nulové váhy se vynechají.</p>
+            </div>
+            <div class="method-formula">
+              <p class="method-formula-title" data-i18n="t3a_method_result_title">Výsledek a selhání</p>
+              <p data-i18n="t3a_method_result">Celkové skóre není pravděpodobnost ani procento bezvadných dodávek. Neověřené závažné selhání zůstává varováním. Potvrzené závažné selhání nemění aritmetiku, ale vyžaduje samostatné řešení bez ohledu na průměr.</p>
+            </div>
+            <div class="method-formula">
+              <p class="method-formula-title" data-i18n="t3a_method_example_title">Příklad</p>
+              <p data-i18n="t3a_method_example">Známky 4, 5, 3, 4, 4 a váhy 2, 3, 2, 1, 1: součet vážených bodů 700, součet vah 9, výsledek 77,78/100. Je-li kvalita neověřená, pokrytí je 66,67 % a celkové skóre se nevypočte.</p>
+            </div>
+            <p data-i18n="t3a_method_internal">Před porovnáním dodavatelů používejte stejnou sadu kritérií, váhy, cíle a období.</p>
+          </div>
+        </details>
+
         <!-- Result box -->
         <div class="result-box" id="t3a-result">
           <div id="t3a-copy-src">
-            <!-- Celkové skóre + badge -->
+            <p class="result-context" id="t3a-result-context"></p>
+            <p class="result-meta" id="t3a-evidence-line"></p>
+            <!-- Skóre na 2 místa, bez automatického verdiktu (Word ř. 1014); badge jen selhání nebo neúplné pokrytí -->
             <div style="display:flex; align-items:center; gap:var(--space-md); flex-wrap:wrap; margin-bottom:var(--space-sm);">
               <div>
                 <div class="result-value" id="t3a-overall-score">–</div>
-                <div class="result-label" data-i18n="t3a_result_overall">Celkové vážené skóre (0–100)</div>
+                <div class="result-label" data-i18n="t3a_result_overall">Vážené skóre výkonu (0–100)</div>
               </div>
-              <span class="risk-badge" id="t3a-verdict-badge"></span>
+              <span class="risk-badge" id="t3a-verdict-badge" hidden></span>
             </div>
-            <div class="result-interpretation" id="t3a-note"></div>
+            <p class="result-meta" id="t3a-coverage"></p>
+            <p class="result-meta" id="t3a-serious-line"></p>
+            <p class="result-meta" id="t3a-plan-line" hidden></p>
 
             <!-- T3-4: upozornění nezávislá na průměru -->
             <div class="signal-list" id="t3a-alerts" role="status" aria-live="polite"></div>
 
             <div class="section-divider"></div>
 
-            <!-- Dílčí skóre -->
+            <!-- Kritéria: známka, body, váha a podíl; neověřené a vyřazené slovem, ne 0 -->
             <div style="font-size:var(--font-size-sm); font-weight:600; margin:var(--space-sm) 0 var(--space-xs);"
-                 data-i18n="t3a_partial_heading">Dílčí skóre (0–100)</div>
+                 data-i18n="t3a_partial_heading">Kritéria, body a váhy</div>
             <div class="partial-scores-list" id="t3a-partial-scores"></div>
+            <p class="result-meta" id="t3a-export-excluded" hidden></p>
+            <p class="result-meta" id="t3a-export-weights" hidden></p>
+            <p class="result-meta" id="t3a-method-line"></p>
+            <p class="result-note" id="t3a-scale-note"></p>
           </div>
           <!-- D4: kopírování výsledku; je uvnitř výsledku, bez výsledku se tedy nezobrazí -->
           <div class="copy-result" id="t3a-copy-bar">
@@ -973,8 +1064,6 @@
             <canvas id="chart-3a-radar" aria-label="Radar chart – dílčí skóre dodavatele" data-i18n-aria-label="t3a_radar_aria"></canvas>
           </div>
         </div><!-- /result-box -->
-
-        <button class="btn-reset" id="t3a-reset" data-i18n="btn_reset">Resetovat</button>
       </div>
     </section>
 
@@ -1426,11 +1515,11 @@
       t3a_w_delivery_aria: 'Váha – Dodávky',
       t3a_w_comm_aria: 'Váha – Komunikace',
       t3a_w_flex_aria: 'Váha – Flexibilita',
-      t3a_s_price_aria: 'Skóre – Cena',
-      t3a_s_quality_aria: 'Skóre – Kvalita',
-      t3a_s_delivery_aria: 'Skóre – Dodávky',
-      t3a_s_comm_aria: 'Skóre – Komunikace',
-      t3a_s_flex_aria: 'Skóre – Flexibilita',
+      t3a_s_price_aria: 'Známka – Cena',
+      t3a_s_quality_aria: 'Známka – Kvalita',
+      t3a_s_delivery_aria: 'Známka – Dodávky',
+      t3a_s_comm_aria: 'Známka – Komunikace',
+      t3a_s_flex_aria: 'Známka – Flexibilita',
       t3a_radar_aria: 'Radar chart – dílčí skóre dodavatele',
       t3b_suppliers_aria: 'Počet dodavatelů',
       t3b_region_aria: 'Region dodavatelů',
@@ -1476,23 +1565,37 @@
         copy_result: 'Kopírovat výsledek',
         copy_done: 'Výsledek zkopírován.',
         copy_selected: 'Text je označený, zkopírujte ho Ctrl+C (Cmd+C).',
+        // FORM-SHARED (iter-015): klíče společného vzoru, stejné texty jako toolbox-2
+        method_summary: 'Metodika výpočtu',
+        example_load: 'Načíst příklad',
+        same_currency_note: 'Částky mají měnu vstupů.',
 
         // Placeholders
         placeholder_3b: 'Bude doplněno v T-006',
         placeholder_3c: 'Bude doplněno v T-006',
         placeholder_3d: 'Bude doplněno v T-007',
 
-        // Nástroj 3a: Scorecard
+        // Nástroj 3a: Hodnocení výkonu dodavatele (iter-015 T-007, Word 2026-12-07)
         t3a_title:          'Hodnocení dodavatele',
-        t3a_desc:           'Ohodnoťte dodavatele v 5 kritériích (skóre 1–5, nebo ponechte „neověřeno“) a nastavte váhy (1–3, váha 0 kritérium vyřadí). Celkové skóre a verdikt se ukážou, až když jsou ohodnocena všechna kritéria s kladnou vahou. Závažné selhání a slabá kvalita se ukážou jako samostatné upozornění, průměr nemění.',
+        t3a_desc:           'Hodnoťte skutečně dodané plnění za stejné období. Známka 3 znamená splnění dohodnutého standardu.',
+        t3a_supplier:       'Dodavatel',
+        t3a_period:         'Hodnocené období',
+        t3a_evidence:       'Podklady',
+        t3a_evidence_help:  'Z čeho hodnocení vychází, např. reklamace, report včasnosti dodávek, zápisy z jednání. Hodnoťte doložené plnění proti dohodnutým cílům.',
         t3a_opt_unverified: '— neověřeno —',
         t3a_unverified:     'neověřeno',
-        t3a_incomplete:     'Pokryto {pct} % vah',
-        t3a_incomplete_hint:'Skóre ani verdikt nevzniknou, dokud nejsou ohodnocena všechna kritéria s kladnou vahou. Kritérium, které hodnotit nechcete, vyřaďte vahou 0.',
+        t3a_grade_1:        '1 – zásadní nesplnění',
+        t3a_grade_2:        '2 – opakované nebo významné odchylky',
+        t3a_grade_3:        '3 – plní sjednaný standard',
+        t3a_grade_4:        '4 – doloženě jej překračuje',
+        t3a_grade_5:        '5 – výrazně a soustavně jej překračuje',
+        t3a_incomplete:     'Pokrytí vah {pct} %',
         t3a_col_criterion:  'Kritérium',
-        t3a_col_score:      'Skóre (1–5)',
-        t3a_col_weight:     'Váha (1–3)',
+        t3a_col_score:      'Známka (1–5)',
+        t3a_col_weight:     'Váha (poměrová)',
         t3a_weight_label:   'váha',
+        t3a_weight_share:   'Podíl {pct} %',
+        t3a_weights_note:   'Výchozí váhy lze upravit. Váha 0 kritérium vyřadí.',
 
         t3a_crit_price:    'Cena',
         t3a_crit_quality:  'Kvalita',
@@ -1500,8 +1603,35 @@
         t3a_crit_comm:     'Komunikace',
         t3a_crit_flex:     'Flexibilita',
 
-        t3a_result_overall:  'Celkové vážené skóre (0–100)',
-        t3a_partial_heading: 'Dílčí skóre (0–100)',
+        t3a_result_overall:  'Vážené skóre výkonu (0–100)',
+        t3a_partial_heading: 'Kritéria, body a váhy',
+        t3a_coverage:        'Pokrytí vah {pct} %',
+        t3a_context:         '{supplier} · {period}',
+        t3a_not_given:       'neuvedeno',
+        t3a_evidence_line:   'Podklady: {text}',
+        t3a_serious_line:    'Závažné selhání: {value}',
+        t3a_plan_line:       'Plán nápravy: {text}',
+        t3a_crit_row:        'známka {grade} / 5 · {points} b. · váha {weight} ({share} %)',
+        t3a_crit_unverified: 'neověřeno · váha {weight} ({share} %)',
+        t3a_crit_excluded:   'vyřazeno (váha 0)',
+        t3a_method_line:     'Metoda: vážený průměr bodů, body = (známka − 1) / 4 × 100.',
+        t3a_scale_note:      'Známka 3 znamená splnění standardu a dává 50 bodů.',
+        t3a_export_excluded: 'Vyřazená kritéria: {list}',
+        t3a_export_weights:  'Váhy odlišné od výchozích: {list}',
+        t3a_example_supplier: 'Ukázkový dodavatel',
+        t3a_example_period:   'leden–březen 2027',
+        t3a_example_evidence: 'reklamace Q1, report včasnosti dodávek, zápisy z jednání',
+
+        // Metodika 3a: text Wordu ř. 1003–1006 doslova (z ř. 1006 jen první věta, otázka O4)
+        t3a_method_grades_title: 'Známky a podklady',
+        t3a_method_grades:   '1 = zásadní nesplnění; 2 = opakované nebo významné odchylky; 3 = plní sjednaný standard; 4 = doloženě jej překračuje; 5 = výrazně a soustavně jej překračuje. Cena se vztahuje ke srovnatelnému rozsahu, kvalita ke shodě, dodávky k termínu a úplnosti, komunikace k dohodnutým reakcím a flexibilita k dohodnutým změnám.',
+        t3a_method_sum_title: 'Vážený souhrn',
+        t3a_method_sum:      'Body kritéria = (známka − 1) / 4 × 100. Celkem = Σ(váha × body) / Σ vah. Pokrytí = součet vah ověřených známek / součet všech kladných vah. Celkové skóre vzniká až při pokrytí 100 %. Nulové váhy se vynechají.',
+        t3a_method_result_title: 'Výsledek a selhání',
+        t3a_method_result:   'Celkové skóre není pravděpodobnost ani procento bezvadných dodávek. Neověřené závažné selhání zůstává varováním. Potvrzené závažné selhání nemění aritmetiku, ale vyžaduje samostatné řešení bez ohledu na průměr.',
+        t3a_method_example_title: 'Příklad',
+        t3a_method_example:  'Známky 4, 5, 3, 4, 4 a váhy 2, 3, 2, 1, 1: součet vážených bodů 700, součet vah 9, výsledek 77,78/100. Je-li kvalita neověřená, pokrytí je 66,67 % a celkové skóre se nevypočte.',
+        t3a_method_internal: 'Před porovnáním dodavatelů používejte stejnou sadu kritérií, váhy, cíle a období.',
 
         // T3-4: závažné selhání a slabá kvalita (průměr nemění)
         t3a_lbl_serious:     'Závažné selhání v hodnoceném období (kvalita, bezpečnost, smluvní povinnost)',
@@ -1510,12 +1640,10 @@
         t3a_verdict_serious: 'Závažné selhání k řešení',
         t3a_alert_serious:   'Závažné selhání řešte samostatně: určete odpovědnou osobu, ochranné opatření a termín. Dobrá cena ani ostatní známky ho nevyváží.',
         t3a_alert_quality:   'Kvalita má známku {score}. Slabá kvalita potřebuje konkrétní nápravné opatření, příznivý celkový průměr ji nemaže.',
-        t3a_alert_serious_unverified: 'Závažné selhání je neověřené. Verdikt hodnotí jen známky; ověřte, zda nedošlo k závažnému kvalitativnímu, bezpečnostnímu nebo smluvnímu selhání.',
-
-        // Verdikt thresholds (dle architektury: výborný ≥70, přijatelný ≥40, rizikový <40)
-        t3a_verdict_excellent:    'Výborný',
-        t3a_verdict_acceptable:   'Přijatelný',
-        t3a_verdict_risky:        'Rizikový',
+        t3a_alert_serious_unverified: 'Závažné selhání je neověřené. Skóre hodnotí jen známky; ověřte, zda nedošlo k závažnému kvalitativnímu, bezpečnostnímu nebo smluvnímu selhání.',
+        t3a_plan:            'Plán nápravy',
+        t3a_plan_help:       'Kdo selhání řeší, jaké je ochranné opatření a do kdy.',
+        t3a_alert_plan_missing: 'Chybí plán nápravy. Závažné selhání potřebuje samostatné řešení: odpovědnou osobu, ochranné opatření a termín.',
 
         // Chyby
         err_t3a_weight_zero: 'Alespoň jedna váha musí být větší než 0',
@@ -1711,11 +1839,11 @@
       t3a_w_delivery_aria: 'Weight – Delivery',
       t3a_w_comm_aria: 'Weight – Communication',
       t3a_w_flex_aria: 'Weight – Flexibility',
-      t3a_s_price_aria: 'Score – Price',
-      t3a_s_quality_aria: 'Score – Quality',
-      t3a_s_delivery_aria: 'Score – Delivery',
-      t3a_s_comm_aria: 'Score – Communication',
-      t3a_s_flex_aria: 'Score – Flexibility',
+      t3a_s_price_aria: 'Grade – Price',
+      t3a_s_quality_aria: 'Grade – Quality',
+      t3a_s_delivery_aria: 'Grade – Delivery',
+      t3a_s_comm_aria: 'Grade – Communication',
+      t3a_s_flex_aria: 'Grade – Flexibility',
       t3a_radar_aria: 'Radar chart – supplier sub-scores',
       t3b_suppliers_aria: 'Number of suppliers',
       t3b_region_aria: 'Supplier region',
@@ -1761,23 +1889,37 @@
         copy_result: 'Copy result',
         copy_done: 'Result copied.',
         copy_selected: 'Text is selected, copy it with Ctrl+C (Cmd+C).',
+        // FORM-SHARED (iter-015): shared pattern keys, same texts as toolbox-2
+        method_summary: 'Calculation method',
+        example_load: 'Load example',
+        same_currency_note: 'Amounts are in the currency of the inputs.',
 
         // Placeholders
         placeholder_3b: 'Will be added in T-006',
         placeholder_3c: 'Will be added in T-006',
         placeholder_3d: 'Will be added in T-007',
 
-        // Tool 3a: Scorecard
+        // Tool 3a: Supplier performance evaluation (iter-015 T-007, Word 2026-12-07)
         t3a_title:          'Supplier evaluation',
-        t3a_desc:           'Score the supplier on 5 criteria (1–5, or leave "not verified") and set weights (1–3, weight 0 excludes a criterion). The overall score and verdict appear once every criterion with a positive weight is scored. A serious failure or weak quality is shown as a separate warning and does not change the average.',
+        t3a_desc:           'Rate the performance actually delivered over the same period. Grade 3 means the agreed standard was met.',
+        t3a_supplier:       'Supplier',
+        t3a_period:         'Evaluated period',
+        t3a_evidence:       'Evidence',
+        t3a_evidence_help:  'What the evaluation is based on, e.g. complaints, on-time delivery report, meeting minutes. Rate documented performance against the agreed targets.',
         t3a_opt_unverified: '— not verified —',
         t3a_unverified:     'not verified',
-        t3a_incomplete:     '{pct} % of weight covered',
-        t3a_incomplete_hint:'No score or verdict until every criterion with a positive weight is scored. Set the weight to 0 to exclude a criterion you do not want to score.',
+        t3a_grade_1:        '1 – fundamental non-compliance',
+        t3a_grade_2:        '2 – repeated or significant deviations',
+        t3a_grade_3:        '3 – meets the agreed standard',
+        t3a_grade_4:        '4 – demonstrably exceeds it',
+        t3a_grade_5:        '5 – significantly and consistently exceeds it',
+        t3a_incomplete:     'Coverage of weights {pct} %',
         t3a_col_criterion:  'Criterion',
-        t3a_col_score:      'Score (1–5)',
-        t3a_col_weight:     'Weight (1–3)',
+        t3a_col_score:      'Grade (1–5)',
+        t3a_col_weight:     'Weight (relative)',
         t3a_weight_label:   'weight',
+        t3a_weight_share:   'Share {pct} %',
+        t3a_weights_note:   'Default weights can be edited. Weight 0 excludes a criterion.',
 
         t3a_crit_price:    'Price',
         t3a_crit_quality:  'Quality',
@@ -1785,8 +1927,34 @@
         t3a_crit_comm:     'Communication',
         t3a_crit_flex:     'Flexibility',
 
-        t3a_result_overall:  'Weighted overall score (0–100)',
-        t3a_partial_heading: 'Partial scores (0–100)',
+        t3a_result_overall:  'Weighted performance score (0–100)',
+        t3a_partial_heading: 'Criteria, points and weights',
+        t3a_coverage:        'Coverage of weights {pct} %',
+        t3a_context:         '{supplier} · {period}',
+        t3a_not_given:       'not given',
+        t3a_evidence_line:   'Evidence: {text}',
+        t3a_serious_line:    'Serious failure: {value}',
+        t3a_plan_line:       'Corrective action plan: {text}',
+        t3a_crit_row:        'grade {grade} / 5 · {points} pts · weight {weight} ({share} %)',
+        t3a_crit_unverified: 'not verified · weight {weight} ({share} %)',
+        t3a_crit_excluded:   'excluded (weight 0)',
+        t3a_method_line:     'Method: weighted average of points, points = (grade − 1) / 4 × 100.',
+        t3a_scale_note:      'Grade 3 means the standard was met and gives 50 points.',
+        t3a_export_excluded: 'Excluded criteria: {list}',
+        t3a_export_weights:  'Weights different from the defaults: {list}',
+        t3a_example_supplier: 'Sample supplier',
+        t3a_example_period:   'January–March 2027',
+        t3a_example_evidence: 'Q1 complaints, on-time delivery report, meeting minutes',
+
+        t3a_method_grades_title: 'Grades and evidence',
+        t3a_method_grades:   '1 = fundamental non-compliance; 2 = repeated or significant deviations; 3 = meets the agreed standard; 4 = demonstrably exceeds it; 5 = significantly and consistently exceeds it. Price refers to a comparable scope, quality to conformity, delivery to timeliness and completeness, communication to agreed responses and flexibility to agreed changes.',
+        t3a_method_sum_title: 'Weighted summary',
+        t3a_method_sum:      'Criterion points = (grade − 1) / 4 × 100. Total = Σ(weight × points) / Σ weights. Coverage = sum of weights of verified grades / sum of all positive weights. The overall score appears only at 100 % coverage. Zero weights are left out.',
+        t3a_method_result_title: 'Result and failures',
+        t3a_method_result:   'The overall score is not a probability or a percentage of defect-free deliveries. An unverified serious failure remains a warning. A confirmed serious failure does not change the arithmetic but requires separate handling regardless of the average.',
+        t3a_method_example_title: 'Example',
+        t3a_method_example:  'Grades 4, 5, 3, 4, 4 and weights 2, 3, 2, 1, 1: sum of weighted points 700, sum of weights 9, result 77.78/100. If quality is not verified, coverage is 66.67 % and no overall score is calculated.',
+        t3a_method_internal: 'Before comparing suppliers, use the same set of criteria, weights, targets and period.',
 
         // T3-4: serious failure and weak quality (average unchanged)
         t3a_lbl_serious:     'Serious failure in the evaluated period (quality, safety, contractual obligation)',
@@ -1795,11 +1963,10 @@
         t3a_verdict_serious: 'Serious failure to resolve',
         t3a_alert_serious:   'Handle the serious failure separately: name an owner, a containment action and a deadline. A good price or other scores do not offset it.',
         t3a_alert_quality:   'Quality is scored {score}. Weak quality needs a specific corrective action; a favourable overall average does not cancel it.',
-        t3a_alert_serious_unverified: 'Serious failure is not verified. The verdict reflects the scores only; check whether a serious quality, safety or contractual failure occurred.',
-
-        t3a_verdict_excellent:    'Excellent',
-        t3a_verdict_acceptable:   'Acceptable',
-        t3a_verdict_risky:        'At risk',
+        t3a_alert_serious_unverified: 'Serious failure is not verified. The score reflects the grades only; check whether a serious quality, safety or contractual failure occurred.',
+        t3a_plan:            'Corrective action plan',
+        t3a_plan_help:       'Who handles the failure, what the containment action is and by when.',
+        t3a_alert_plan_missing: 'Corrective action plan is missing. A serious failure needs separate handling: an owner, a containment action and a deadline.',
 
         err_t3a_weight_zero:    'At least one weight must be greater than 0',
         err_t3a_weight_invalid: 'Weight must be a non-negative number',
@@ -2407,6 +2574,13 @@
       PLN: { symbol: 'zł',  locale: 'pl-PL' },
     };
 
+    /** Přepínač měny v hlavičce jen na tabech s měnou (iter-015). Cílový stav podle gap analýzy: přepínač zrušit. */
+    const CURRENCY_TOOLS = ['3d'];
+    function syncCurrencySwitcher(toolId) {
+      const sw = document.getElementById('currency-switcher');
+      if (sw) sw.hidden = CURRENCY_TOOLS.indexOf(toolId) < 0;
+    }
+
     /* ===== CHART INSTANCE REFS ===== */
     let chartScorecard = null; // nástroj 3a
     let chartDual      = null; // nástroj 3d
@@ -2461,6 +2635,63 @@
       return r.error ? NaN : r.value;
     }
     // D1-SHARED-END
+
+    // FORM-SHARED-BEGIN
+    /* Společný vzor formulářů (iter-015). Textově shodný ve všech souborech, které ho převzaly (brána G6
+       v iter-013-gates.js). Závisí jen na D1-SHARED (parseNumEx), XFER-SHARED (xferFieldText), TEXTS a currentLang. */
+    const FORM_KEYS = ['method_summary', 'example_load', 'same_currency_note', 'numLocale', 'err_required', 'err_nonNumeric',
+      'err_ambiguous', 'err_integer', 'err_negativeNotAllowed', 'err_min', 'err_max'];
+
+    /** Číslo z pole podle pravidla { integer, min, max }. Rozliší prázdné pole, nulu a neplatný text.
+        → { state: 'empty' | 'ok' | 'error', value, code }; code ∈ empty | nonNumeric | ambiguous | integer | negative | min | max.
+        Prázdné pole je 'empty' i u povinného pole: chybu z něj dělá volající, až když formulář není prázdný (prázdný start). */
+    function formRead(id, rule = {}) {
+      const r = parseNumEx(document.getElementById(id).value, { integer: !!rule.integer });
+      if (r.error === 'empty') return { state: 'empty', value: null, code: 'empty' };
+      if (r.error) return { state: 'error', value: null, code: r.error };
+      const v = r.value;
+      if (v < 0 && !(rule.min < 0)) return { state: 'error', value: null, code: 'negative' };
+      if (rule.min !== undefined && v < rule.min) return { state: 'error', value: null, code: 'min' };
+      if (rule.max !== undefined && v > rule.max) return { state: 'error', value: null, code: 'max' };
+      return { state: 'ok', value: v, code: null };
+    }
+
+    /** Hláška k výsledku formRead v aktuálním jazyce. Mapa pokrývá všech 7 kódů formRead (protokol K4). Neznámý kód by
+        znamenal novou větev formRead bez hlášky; spadne na err_nonNumeric, proto se nový kód přidává do mapy i do K4 zároveň. */
+    function formErrorText(res, rule = {}) {
+      const T = TEXTS[currentLang];
+      const n = x => new Intl.NumberFormat(T.numLocale, { maximumFractionDigits: 6 }).format(x);
+      const key = { empty: 'err_required', nonNumeric: 'err_nonNumeric', ambiguous: 'err_ambiguous', integer: 'err_integer',
+        negative: 'err_negativeNotAllowed', min: 'err_min', max: 'err_max' }[res.code] || 'err_nonNumeric';
+      return T[key].replace('{min}', n(rule.min)).replace('{max}', n(rule.max));
+    }
+
+    /** Prázdný start: všechna pole bez hodnoty → bez chyb a bez výsledku. */
+    function formAllEmpty(ids) {
+      return ids.every(id => String(document.getElementById(id).value).trim() === '');
+    }
+
+    /** Načíst příklad: { id: číslo | text }. Číslo se zapíše v zápisu aktuálního jazyka, text a volba beze změny. */
+    function formFill(values) {
+      Object.keys(values).forEach(id => {
+        const v = values[id];
+        document.getElementById(id).value = typeof v === 'number' ? xferFieldText(v, currentLang) : String(v);
+      });
+    }
+
+    /** Částka bez měny, pevný počet desetinných míst, oddělovače podle jazyka. Zbytek pod polovinou posledního místa = 0 (žádné „−0,00“). */
+    function formAmount(x, decimals = 2) {
+      const y = Math.abs(x) < 0.5 * Math.pow(10, -decimals) ? 0 : x;
+      return new Intl.NumberFormat(TEXTS[currentLang].numLocale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(y);
+    }
+
+    /** Metodika: v <details id> ukáže jen části [data-method-variant] pro daný režim, ostatní skryje. Stav otevření nemění. */
+    function methodShow(detailsId, variant) {
+      const box = document.getElementById(detailsId);
+      if (!box || typeof box.querySelectorAll !== 'function') return;
+      box.querySelectorAll('[data-method-variant]').forEach(el => { el.hidden = el.getAttribute('data-method-variant') !== variant; });
+    }
+    // FORM-SHARED-END
 
     /** Kód chyby (parseNumEx, vatSplit) → hláška v aktuálním jazyce. */
     function numErrorText(code) {
@@ -2630,6 +2861,7 @@
       document.querySelectorAll('.lang-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.lang === lang);
       });
+      renderWeightShares();    // 3a: podíly vah jsou vidět i bez výsledku
       refreshShownResults();   // Q2: zobrazené výsledky a vysvětlení v novém jazyce
     }
 
@@ -2719,6 +2951,7 @@
         panel.removeAttribute('hidden');
       }
       revealTab(btn);
+      syncCurrencySwitcher(btn.id.replace('tab-btn-', ''));
     }
 
     /** D2: aktivuje tab podle id nástroje ('1d'). focus = fokus na tlačítko tabu, remember = kotva #tool= v adrese.
@@ -2744,7 +2977,9 @@
     }
 
     /* ===================================================
-       NÁSTROJ 3a: SCORECARD HODNOCENÍ DODAVATELŮ
+       NÁSTROJ 3a: HODNOCENÍ VÝKONU DODAVATELE (iter-015 T-007, Word 2026-12-07)
+       Výpočet scorecard() beze změny (dává Word 700/9 = 77,78). Nové: dodavatel, období, podklady, definice známek,
+       podíly vah, výstup na 2 místa bez automatického verdiktu, plán nápravy, export odchylek.
        =================================================== */
 
     // Konfigurace 5 kritérií (index odpovídá pořadí HTML prvků)
@@ -2755,6 +2990,12 @@
       't3a_crit_comm',
       't3a_crit_flex',
     ];
+
+    /** Výchozí váhy, upravitelné (Word ř. 1011). Jediný zdroj pro prázdný start, reset, příklad i export.
+        3a se uživateli neoznačuje jako návrh ani verze metodiky (rozhodnutí Toma 2026-12-07, T-011e). */
+    const SCORECARD_DEFAULT_WEIGHTS = [2, 3, 2, 1, 1];
+    /** Rozhodovací meze, které schválí Procuppa (otázka O6). Dokud je null, výsledek nemá žádný verdikt ze skóre (Word ř. 1014). */
+    const SCORECARD_BANDS = null;
 
     /**
      * T3-2: scorecard jako čistá funkce.
@@ -2777,22 +3018,71 @@
 
     /**
      * T3-4: upozornění scorecardu nezávislá na průměru (skóre ani jeho výpočet nemění).
-     *  serious: 'yes' | 'no' | '' (neověřeno); scores/weights jako u scorecard().
+     *  serious: 'yes' | 'no' | '' (neověřeno); scores/weights jako u scorecard(); plan = text plánu nápravy.
      * Slabá kvalita = kritérium Kvalita s kladnou vahou ohodnocené známkou 1 nebo 2.
+     * Potvrzené závažné selhání bez plánu nápravy = další kritické upozornění (Word ř. 990, otázka O7).
      * Vrací [{ level, key, score? }].
      */
-    function scorecardAlerts({ scores, weights, serious }) {
+    function scorecardAlerts({ scores, weights, serious, plan = '' }) {
       const alerts = [];
       if (serious === 'yes') alerts.push({ level: 'critical', key: 't3a_alert_serious' });
       const q = scores[1];
       if (weights[1] > 0 && q !== null && q <= 2) alerts.push({ level: 'attention', key: 't3a_alert_quality', score: q });
+      if (serious === 'yes' && String(plan).trim() === '') alerts.push({ level: 'critical', key: 't3a_alert_plan_missing' });
       if (serious !== 'yes' && serious !== 'no') alerts.push({ level: 'info', key: 't3a_alert_serious_unverified' });
       return alerts;
+    }
+
+    /**
+     * Záznam odchylek od výchozí metodiky do exportu (Word ř. 1015). Čistá funkce.
+     *  weights, defaults: [≥ 0]. Vyřazené = váha 0; změněné = kladná váha odlišná od výchozí (vyřazené se tu neopakují).
+     * Vrací { excluded: [index], changed: [{ index, from, to }] }.
+     */
+    function scorecardExport({ weights, defaults }) {
+      const excluded = [], changed = [];
+      weights.forEach((w, i) => {
+        if (w === 0) excluded.push(i);
+        else if (w !== defaults[i]) changed.push({ index: i, from: defaults[i], to: w });
+      });
+      return { excluded, changed };
+    }
+
+    /** Podíl každé váhy na součtu vah v % (Word ř. 1011). Neplatná váha (null) nebo nulový součet → všude null. */
+    function scorecardShares(weights) {
+      if (weights.some(w => w === null)) return weights.map(() => null);
+      const total = weights.reduce((sum, w) => sum + w, 0);
+      return weights.map(w => (total > 0 ? w / total * 100 : null));
+    }
+
+    /** Text šablony s {klíč}; hodnoty se vkládají doslova (text od uživatele se nevyhodnotí jako vzor náhrady). */
+    function scorecardFill(template, values) {
+      return template.replace(/\{(\w+)\}/g, (m, k) => (Object.prototype.hasOwnProperty.call(values, k) ? String(values[k]) : m));
+    }
+
+    /** Podíly pod poli vah (F13): přepočet při každé změně váhy, i bez známek. Váhy se čtou bez zobrazení chyb. */
+    function renderWeightShares() {
+      const T = TEXTS[currentLang];
+      const weights = [0, 1, 2, 3, 4].map(i => {
+        const r = parseNumEx(document.getElementById('t3a-weight-' + i).value);
+        return r.error || r.value < 0 ? null : r.value;
+      });
+      scorecardShares(weights).forEach((p, i) => {
+        document.getElementById('t3a-weight-' + i + '-share').textContent = p === null ? '—' : scorecardFill(T.t3a_weight_share, { pct: fixedDec(p, 2) });
+      });
+    }
+
+    function scorecardClearErrors() {
+      clearErrorEl('t3a-weight-err');
+      for (let i = 0; i < 5; i++) clearError('t3a-weight-' + i);
     }
 
     function calcScorecard() {
       const T = TEXTS[currentLang];
       const resultEl = document.getElementById('t3a-result');
+      const text = id => String(document.getElementById(id).value).trim();
+      const serious = document.getElementById('t3a-serious').value;
+      document.getElementById('t3a-plan-group').hidden = serious !== 'yes';
+      renderWeightShares();
 
       // Váhy: povinné nezáporné číslo, parser podle jazyka
       clearErrorEl('t3a-weight-err');
@@ -2814,7 +3104,6 @@
         return;
       }
 
-      const serious = document.getElementById('t3a-serious').value;
       const res = scorecard({ scores, weights });
       if (res.error) {
         showErrorEl('t3a-weight-err', T.err_t3a_weight_zero);
@@ -2828,46 +3117,66 @@
         return;
       }
 
-      const badge = document.getElementById('t3a-verdict-badge');
-      const note = document.getElementById('t3a-note');
-      if (res.complete) {
-        // Thresholds (dle architektury: výborný ≥70, přijatelný ≥40, rizikový <40)
-        let verdictKey, badgeClass;
-        if (res.score >= 70) {
-          verdictKey = 't3a_verdict_excellent'; badgeClass = 'success';
-        } else if (res.score >= 40) {
-          verdictKey = 't3a_verdict_acceptable'; badgeClass = 'warning';
-        } else {
-          verdictKey = 't3a_verdict_risky'; badgeClass = 'danger';
-        }
-        // T3-4: závažné selhání nahradí verdikt, skóre (průměr) zůstává beze změny
-        if (serious === 'yes') { verdictKey = 't3a_verdict_serious'; badgeClass = 'danger'; }
-        document.getElementById('t3a-overall-score').textContent = fixedDec(res.score, 1);
-        badge.textContent = T[verdictKey];
-        badge.className = 'risk-badge ' + badgeClass;
-        note.textContent = '';
-      } else {
-        document.getElementById('t3a-overall-score').textContent = '—';
-        badge.textContent = T.t3a_incomplete.replace('{pct}', formatPlainNumber(Math.round(res.coverage * 10) / 10));
-        badge.className = 'risk-badge';
-        note.textContent = T.t3a_incomplete_hint;
-      }
+      // Kontext: dodavatel · období, podklady (prázdné = „neuvedeno“, O9)
+      const given = v => (v === '' ? T.t3a_not_given : v);
+      document.getElementById('t3a-result-context').textContent = scorecardFill(T.t3a_context, { supplier: given(text('t3a-supplier')), period: given(text('t3a-period')) });
+      document.getElementById('t3a-evidence-line').textContent = scorecardFill(T.t3a_evidence_line, { text: given(text('t3a-evidence')) });
 
-      // T3-4: upozornění (závažné selhání, slabá kvalita, neověřené závažné selhání)
-      renderSignals('t3a-alerts', scorecardAlerts({ scores, weights, serious })
+      // Badge (N5): neúplné hodnocení → pokrytí; úplné se závažným selháním „Ano“ → selhání; jinak prázdný a skrytý.
+      // Žádný verdikt ze skóre: firemní meze zatím nejsou schválené (SCORECARD_BANDS = null, Word ř. 1014).
+      const badge = document.getElementById('t3a-verdict-badge');
+      let badgeText = '', badgeClass = 'risk-badge';
+      if (!res.complete) badgeText = scorecardFill(T.t3a_incomplete, { pct: fixedDec(res.coverage, 2) });
+      else if (serious === 'yes') { badgeText = T.t3a_verdict_serious; badgeClass = 'risk-badge danger'; }
+      badge.textContent = badgeText;
+      badge.className = badgeClass;
+      badge.hidden = badgeText === '';
+      document.getElementById('t3a-overall-score').textContent = res.complete ? fixedDec(res.score, 2) + ' / 100' : '—';
+      document.getElementById('t3a-coverage').textContent = scorecardFill(T.t3a_coverage, { pct: fixedDec(res.coverage, 2) });
+
+      // Závažné selhání a plán nápravy (plán jen při „Ano“)
+      const seriousText = serious === 'yes' ? T.t3a_opt_serious_yes : serious === 'no' ? T.t3a_opt_serious_no : T.t3a_unverified;
+      document.getElementById('t3a-serious-line').textContent = scorecardFill(T.t3a_serious_line, { value: seriousText });
+      const plan = text('t3a-plan');
+      const planLine = document.getElementById('t3a-plan-line');
+      planLine.textContent = serious === 'yes' ? scorecardFill(T.t3a_plan_line, { text: given(plan) }) : '';
+      planLine.hidden = serious !== 'yes';
+
+      // T3-4: upozornění (závažné selhání, chybějící plán, slabá kvalita, neověřené závažné selhání)
+      renderSignals('t3a-alerts', scorecardAlerts({ scores, weights, serious, plan })
         .map(a => ({ level: a.level, text: T[a.key].replace('{score}', a.score) })));
 
-      // Dílčí skóre seznam (neověřené kritérium = „neověřeno“, ne 0)
-      const partialContainer = document.getElementById('t3a-partial-scores');
-      partialContainer.innerHTML = '';
-      for (let i = 0; i < 5; i++) {
+      // Kritéria: známka, body, váha a podíl; neověřené a vyřazené slovem, ne 0 (Word ř. 1024)
+      const shares = scorecardShares(weights);
+      document.getElementById('t3a-partial-scores').replaceChildren(...CRITERIA_KEYS.map((key, i) => {
         const row = document.createElement('div');
         row.className = 'result-row';
-        row.innerHTML =
-          '<span class="result-row-label">' + escHtml(T[CRITERIA_KEYS[i]]) + '</span>' +
-          '<span class="result-row-value">' + (res.partial[i] === null ? escHtml(T.t3a_unverified) : fixedDec(res.partial[i], 1)) + '</span>';
-        partialContainer.appendChild(row);
-      }
+        const label = document.createElement('span');
+        label.className = 'result-row-label';
+        label.textContent = T[key];
+        const value = document.createElement('span');
+        value.className = 'result-row-value';
+        const w = { weight: formatPlainNumber(weights[i]), share: fixedDec(shares[i], 2) };
+        value.textContent = weights[i] === 0 ? T.t3a_crit_excluded
+          : scores[i] === null ? scorecardFill(T.t3a_crit_unverified, w)
+            : scorecardFill(T.t3a_crit_row, { grade: scores[i], points: fixedDec(res.partial[i], 2), ...w });
+        row.append(label, value);
+        return row;
+      }));
+
+      // Export: vyřazená kritéria a váhy odlišné od výchozích (jen když nejsou prázdné)
+      const exp = scorecardExport({ weights, defaults: SCORECARD_DEFAULT_WEIGHTS });
+      const exEl = document.getElementById('t3a-export-excluded');
+      exEl.textContent = exp.excluded.length ? scorecardFill(T.t3a_export_excluded, { list: exp.excluded.map(i => T[CRITERIA_KEYS[i]]).join(', ') }) : '';
+      exEl.hidden = exp.excluded.length === 0;
+      const chEl = document.getElementById('t3a-export-weights');
+      chEl.textContent = exp.changed.length ? scorecardFill(T.t3a_export_weights,
+        { list: exp.changed.map(c => T[CRITERIA_KEYS[c.index]] + ' ' + formatPlainNumber(c.from) + ' → ' + formatPlainNumber(c.to)).join(', ') }) : '';
+      chEl.hidden = exp.changed.length === 0;
+
+      // Metoda a stupnice (F4): obojí je uvnitř t3a-copy-src, jde tedy i do kopie; bez verze metodiky (T-011e)
+      document.getElementById('t3a-method-line').textContent = T.t3a_method_line;
+      document.getElementById('t3a-scale-note').textContent = T.t3a_scale_note;
 
       resultEl.style.display = 'block';
 
@@ -2917,7 +3226,7 @@
             legend: { display: false },
             tooltip: {
               callbacks: {
-                label: ctx2 => ' ' + (ctx2.parsed.r === null ? T.t3a_unverified : fixedDec(ctx2.parsed.r, 1))
+                label: ctx2 => ' ' + (ctx2.parsed.r === null ? T.t3a_unverified : fixedDec(ctx2.parsed.r, 2))
               }
             }
           },
@@ -2938,27 +3247,35 @@
       });
     }
 
-    function resetScorecard() {
-      // Reset hodnocení na „neověřeno“
-      for (let i = 0; i < 5; i++) {
-        document.getElementById('t3a-score-' + i).value = '';
-      }
-      document.getElementById('t3a-serious').value = '';
-      // Reset weights to defaults
-      const defaultWeights = [2, 3, 2, 1, 1];
-      for (let i = 0; i < 5; i++) {
-        document.getElementById('t3a-weight-' + i).value = defaultWeights[i];
-      }
-      // Clear errors
-      clearErrorEl('t3a-weight-err');
-      for (let i = 0; i < 5; i++) clearError('t3a-weight-' + i);
-      // Hide result box + destroy chart
-      document.getElementById('t3a-result').style.display = 'none';
-      chartScorecard = destroyChart(chartScorecard);
+    /** Načíst příklad Wordu (ř. 1009): známky 4, 5, 3, 4, 4, výchozí váhy, závažné selhání „Ne“ → 77,78 / 100. */
+    function loadScorecardExample() {
+      const T = TEXTS[currentLang];
+      const values = { 't3a-supplier': T.t3a_example_supplier, 't3a-period': T.t3a_example_period, 't3a-evidence': T.t3a_example_evidence,
+        't3a-serious': 'no', 't3a-plan': '' };
+      ['4', '5', '3', '4', '4'].forEach((g, i) => { values['t3a-score-' + i] = g; values['t3a-weight-' + i] = SCORECARD_DEFAULT_WEIGHTS[i]; });
+      scorecardClearErrors();
+      formFill(values);
+      calcScorecard();
     }
 
-    // Event listener for reset button
-    document.getElementById('t3a-reset').addEventListener('click', resetScorecard);
+    /** Reset = neověřené hodnocení (Word ř. 1203): známky a selhání neověřeno, texty prázdné, výchozí váhy. */
+    function resetScorecard() {
+      const values = { 't3a-supplier': '', 't3a-period': '', 't3a-evidence': '', 't3a-serious': '', 't3a-plan': '' };
+      for (let i = 0; i < 5; i++) { values['t3a-score-' + i] = ''; values['t3a-weight-' + i] = SCORECARD_DEFAULT_WEIGHTS[i]; }
+      formFill(values);
+      scorecardClearErrors();
+      document.getElementById('t3a-plan-group').hidden = true;
+      document.getElementById('t3a-result').style.display = 'none';
+      chartScorecard = destroyChart(chartScorecard);
+      renderWeightShares();
+    }
+
+    /** Prázdný start 3a: váhy z SCORECARD_DEFAULT_WEIGHTS (ne z HTML), podíly vidět, bez výsledku a bez chyb. */
+    function initScorecard() {
+      resetScorecard();
+      document.getElementById('t3a-reset').addEventListener('click', resetScorecard);
+      document.getElementById('t3a-example').addEventListener('click', loadScorecardExample);
+    }
 
     /* ===========================================================
        NÁSTROJ 3b: RISK CHECKER
@@ -3465,7 +3782,9 @@
 
     /* ===== INIT ===== */
     initTabs();
+    syncCurrencySwitcher(TOOLBOX_TOOLS[0]);   // první tab je aktivní z HTML
     initLangSwitcher();
+    initScorecard();
     setLang('cs');
     setCurrency('CZK');
     initCopyResults();
