@@ -1170,6 +1170,23 @@
           </div>
         </div>
 
+
+        <!-- D2b: přenos roční úspory do 2e Dopad úspory na zisk (iter-016; cookie, při selhání ruční JSON) -->
+        <div class="xfer-box" id="t1d-sp-xfer">
+          <a id="t1d-sp-xfer-btn" class="btn-xfer" data-tool-link="2e" aria-disabled="true" aria-describedby="t1d-sp-xfer-hint" data-i18n="xfer_btn_t2e">Přenést do dopadu úspory na zisk ↗</a>
+          <span id="t1d-sp-xfer-hint" class="xfer-hint" data-i18n="xfer_need_result_1d">Nejdřív spočítejte dopad do spendu.</span>
+          <p id="t1d-sp-xfer-status" class="xfer-note" role="status"></p>
+          <details id="t1d-sp-xfer-fallback" class="xfer-details">
+            <summary data-i18n="xfer_manual">Přenést ručně (kopírovat data)</summary>
+            <p data-i18n="xfer_fallback_intro">Automatický přenos tady nefunguje (soubor otevřený z disku, vložení do cizí stránky nebo zablokované cookies). Zkopírujte data, otevřete cílový nástroj a vložte je do pole „Vložit data z jiného nástroje“.</p>
+            <label for="t1d-sp-xfer-json" data-i18n="xfer_json_label">Data pro cílový nástroj</label>
+            <textarea id="t1d-sp-xfer-json" class="xfer-json" rows="4" readonly></textarea>
+            <div class="xfer-actions">
+              <button type="button" class="btn-xfer" id="t1d-sp-xfer-copy" data-i18n="xfer_copy">Kopírovat data</button>
+              <a id="t1d-sp-xfer-open" class="btn-xfer" data-tool-link="2e" data-i18n="xfer_open_target">Otevřít cílový nástroj ↗</a>
+            </div>
+          </details>
+        </div>
         <button class="btn-reset" id="t1d-sp-reset" data-i18n="btn_reset">Resetovat</button>
       </div>
 
@@ -1181,6 +1198,18 @@
     /* ===== i18n TEXTS ===== */
     const TEXTS = {
       cs: {
+        xfer_manual: 'Přenést ručně (kopírovat data)',
+        xfer_fallback_intro: 'Automatický přenos tady nefunguje (soubor otevřený z disku, vložení do cizí stránky nebo zablokované cookies). Zkopírujte data, otevřete cílový nástroj a vložte je do pole „Vložit data z jiného nástroje“.',
+        xfer_fallback_short: 'Automatický přenos tady nefunguje, data přeneste ručně níže.',
+        xfer_json_label: 'Data pro cílový nástroj',
+        xfer_copy: 'Kopírovat data',
+        xfer_copied: 'Zkopírováno.',
+        xfer_selected: 'Text je označený, zkopírujte ho Ctrl+C (Cmd+C).',
+        xfer_open_target: 'Otevřít cílový nástroj ↗',
+        xfer_btn_t2e: 'Přenést do dopadu úspory na zisk ↗',
+        xfer_need_result_1d: 'Nejdřív spočítejte dopad do spendu.',
+        xfer_need_saving_1d: 'Přenést jde jen úspora: nový roční spend musí být nižší než původní.',
+        xfer_need_range_1d: 'Úsporu nejde přenést: dopad na zisk přijme roční úsporu nejvýš 1 000 000 000 000 000.',
         dec_sep: ',',   // Q4: desetinný oddělovač v textech výsledků (fixedDec)
       // T-026 Q2/Q3: titulek stránky a aria-label v jazyce stránky
       page_title: 'Procuppa Toolbox 1 – Kalkulačky',
@@ -1455,6 +1484,18 @@
         numLocale: 'cs-CZ',
       },
       en: {
+        xfer_manual: 'Transfer manually (copy data)',
+        xfer_fallback_intro: 'Automatic transfer is not available here (file opened from disk, embedded in another site or cookies blocked). Copy the data, open the target tool and paste it into "Paste data from another tool".',
+        xfer_fallback_short: 'Automatic transfer does not work here, transfer the data manually below.',
+        xfer_json_label: 'Data for the target tool',
+        xfer_copy: 'Copy data',
+        xfer_copied: 'Copied.',
+        xfer_selected: 'Text is selected, copy it with Ctrl+C (Cmd+C).',
+        xfer_open_target: 'Open the target tool ↗',
+        xfer_btn_t2e: 'Send to profit impact ↗',
+        xfer_need_result_1d: 'Calculate the impact on spend first.',
+        xfer_need_saving_1d: 'Only a saving can be sent: the new annual spend must be lower than the original.',
+        xfer_need_range_1d: 'The saving cannot be sent: profit impact accepts an annual saving of at most 1,000,000,000,000,000.',
         dec_sep: '.',   // Q4: decimal separator in result texts (fixedDec)
       // T-026 Q2/Q3: page title and aria-label in the page language
       page_title: 'Procuppa Toolbox 1 – Calculators',
@@ -1846,7 +1887,7 @@
     const XFER_MAX_BYTES = 1024;   // délka zakódované hodnoty cookie
     const XFER_MAX_PASTE = 2000;   // znaků ve vkládacím poli
     const XFER_MAX_DP = 6;         // desetinná místa čísla v payloadu
-    const XFER_ID = /^t([1-6])-\1[a-d]$/;
+    const XFER_ID = /^t([1-6])-\1[a-f]$/;
     const xferHas = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
     /** Adresář cesty URL: '/procuppa-toolbox/toolbox-2-naklady.html' → '/procuppa-toolbox/'. Nečitelná cesta → '/'. */
@@ -2019,6 +2060,23 @@
     ];
     const COPY_STATUS_MS = { copied: 3000, selected: 8000 };
     const copyStatusTimers = {};
+    const copyStatusShown = {};   // feedbackId → 'copied' | 'selected', dokud hláška svítí; setLang ji přeloží (QA iter-016 Q2)
+
+    /** Hláška po kopírování v aktuálním jazyce; po COPY_STATUS_MS zmizí. */
+    function setCopyStatus(feedbackId, r) {
+      const status = document.getElementById(feedbackId);
+      copyStatusShown[feedbackId] = r;
+      status.textContent = TEXTS[currentLang][r === 'copied' ? 'copy_done' : 'copy_selected'];
+      clearTimeout(copyStatusTimers[feedbackId]);
+      copyStatusTimers[feedbackId] = setTimeout(() => { status.textContent = ''; delete copyStatusShown[feedbackId]; }, COPY_STATUS_MS[r] || COPY_STATUS_MS.selected);
+    }
+
+    /** setLang: svítící hlášky kopírování znovu v novém jazyce. */
+    function refreshCopyStatuses() {
+      Object.keys(copyStatusShown).forEach(id => {
+        document.getElementById(id).textContent = TEXTS[currentLang][copyStatusShown[id] === 'copied' ? 'copy_done' : 'copy_selected'];
+      });
+    }
 
     /** Viditelný text výsledku po řádcích, bez prázdných řádků a okrajových mezer. */
     function copyResultText(el) {
@@ -2028,14 +2086,10 @@
     /** D4: zkopíruje výsledek `resultBoxId` a ohlásí to v `feedbackId`. → Promise<'copied' | 'selected'>. */
     function copyResult(resultBoxId, feedbackId) {
       const box = document.getElementById(resultBoxId);
-      const status = document.getElementById(feedbackId);
       return copyText(copyResultText(box), box)
         .catch(() => 'selected')
         .then(r => {
-          const T = TEXTS[currentLang];
-          status.textContent = r === 'copied' ? T.copy_done : T.copy_selected;
-          clearTimeout(copyStatusTimers[feedbackId]);
-          copyStatusTimers[feedbackId] = setTimeout(() => { status.textContent = ''; }, COPY_STATUS_MS[r] || COPY_STATUS_MS.selected);
+          setCopyStatus(feedbackId, r);
           return r;
         });
     }
@@ -2135,6 +2189,96 @@
       return xferReceive(xferTakeCookie(XFER_SELF));
     }
 
+
+
+    /* ===== D2b: ZDROJ PŘENOSU – toolbox-1, 1d Dopad do spendu → toolbox-2, 2e Dopad úspory na zisk (iter-016) =====
+       Přenáší se roční rozdíl spendu (původní − nový roční spend), jen kladný = úspora, a měna stránky. Sekce A 1d
+       (úspora na kus, celkem za zadané množství) se nepřenáší: nemá období, roční význam by se ztratil. */
+    let t1dSpXferResult = null;   // { diffKc, currency } posledního platného výsledku 1d sekce B, jinak null
+    const XFER_SOURCES = {
+      't1d-sp': { from: 't1-1d', to: 't2-2e', tool: '2e', need: 'xfer_need_result_1d',
+        rejected: () => (t1dSpXferResult && !xferFitsT2e(t1dSpXferResult) ? (t1dSpXferResult.diffKc > XFER_T2E_MAX ? 'xfer_need_range_1d' : 'xfer_need_saving_1d') : null),
+        values: () => (t1dSpXferResult && xferFitsT2e(t1dSpXferResult) ? { saving: xferRound(t1dSpXferResult.diffKc), cur: t1dSpXferResult.currency } : null) },
+    };
+
+    /** Mez cíle 2e (toolbox-2, XFER_ROUTES 't1-1d>t2-2e': saving 0 až 1e15). Hlídá test, že je v obou souborech stejná. */
+    const XFER_T2E_MAX = 1e15;
+
+    /** Přenáší se jen úspora, kterou 1d ukazuje jako úsporu: aspoň 0,005 (pod tím 1d píše „beze změny“, práh
+        renderSpend) a nejvýš mez cíle. */
+    function xferFitsT2e({ diffKc }) {
+      return Number.isFinite(diffKc) && diffKc >= 0.005 && diffKc <= XFER_T2E_MAX;
+    }
+
+    /* ===== D2b: ZDROJ PŘENOSU – obsluha (stejná v toolbox-1, toolbox-2 a toolbox-3) =====
+       Prvky s prefixem nástroje p: <p>-xfer (blok), -xfer-btn (odkaz „Přenést do …“), -xfer-hint, -xfer-status,
+       -xfer-fallback (<details>), -xfer-json (readonly textarea), -xfer-copy. Hodnoty jdou z výsledku výpočtu,
+       nikdy z textu v DOM. */
+
+    /** Klíč nápovědy u neaktivního tlačítka: hodnota, kterou by cíl odmítl (src.rejected), jinak chybějící výsledek. */
+    function xferNeedKey(src) {
+      return (src.rejected && src.rejected()) || src.need;
+    }
+
+    /** Stav tlačítka: aktivní jen s platnými hodnotami. JSON pro ruční přenos je vždy aktuální. → values | null. */
+    function xferSourceRefresh(p) {
+      const src = XFER_SOURCES[p];
+      const values = src.values();
+      const ok = values !== null;
+      const hint = document.getElementById(p + '-xfer-hint');
+      const need = xferNeedKey(src);
+      document.getElementById(p + '-xfer-btn').setAttribute('aria-disabled', ok ? 'false' : 'true');
+      hint.hidden = ok;
+      if (hint.getAttribute('data-i18n') !== need) { hint.setAttribute('data-i18n', need); hint.textContent = TEXTS[currentLang][need]; }
+      document.getElementById(p + '-xfer-copy').disabled = !ok;
+      document.getElementById(p + '-xfer-json').value = ok ? JSON.stringify(xferMake(src.from, src.to, values)) : '';
+      if (!ok) document.getElementById(p + '-xfer-status').textContent = '';
+      return values;
+    }
+
+    /** Klik na „Přenést do …“: zápis cookie se zpětným čtením. OK → odkaz naviguje; jinak zůstat a otevřít ruční přenos.
+        → 'disabled' | 'sent' | 'fallback'. */
+    function xferSourceClick(p, e) {
+      const src = XFER_SOURCES[p], T = TEXTS[currentLang];
+      const status = document.getElementById(p + '-xfer-status');
+      const values = xferSourceRefresh(p);
+      if (values === null) {
+        if (e) e.preventDefault();
+        status.textContent = T[xferNeedKey(src)];
+        return 'disabled';
+      }
+      const res = xferSend(xferMake(src.from, src.to, values), toolboxHref(src.tool));
+      document.getElementById(p + '-xfer-json').value = res.json;
+      if (res.ok) { status.textContent = ''; return 'sent'; }
+      if (e) e.preventDefault();
+      document.getElementById(p + '-xfer-fallback').open = true;
+      status.textContent = T.xfer_fallback_short;
+      document.getElementById(p + '-xfer-json').focus();
+      return 'fallback';
+    }
+
+    /** „Kopírovat data“ → Promise<'copied' | 'selected' | 'disabled'>. */
+    function xferSourceCopy(p) {
+      const T = TEXTS[currentLang];
+      const status = document.getElementById(p + '-xfer-status');
+      const ta = document.getElementById(p + '-xfer-json');
+      if (xferSourceRefresh(p) === null) { status.textContent = T[xferNeedKey(XFER_SOURCES[p])]; return Promise.resolve('disabled'); }
+      return copyText(ta.value, ta).then(r => { status.textContent = r === 'copied' ? T.xfer_copied : T.xfer_selected; return r; });
+    }
+
+    /** Po routeru: obsluha tlačítek; bez adresy cílového toolboxu (TOOLBOX_LINKS) se celý blok skryje. */
+    function xferSourceInit() {
+      Object.keys(XFER_SOURCES).forEach(p => {
+        const box = document.getElementById(p + '-xfer');
+        if (!toolboxHref(XFER_SOURCES[p].tool)) { box.hidden = true; return; }
+        document.getElementById(p + '-xfer-btn').addEventListener('click', e => xferSourceClick(p, e));
+        document.getElementById(p + '-xfer-copy').addEventListener('click', () => xferSourceCopy(p));
+        xferSourceRefresh(p);
+      });
+    }
+
+    /** Číslo pro payload bez float šumu (nejvýš XFER_MAX_DP desetinných míst). */
+    function xferRound(x) { return Number(x.toFixed(XFER_MAX_DP)); }
 
     /* ===== T1-2: MĚNA VÝSLEDKŮ v 1a, 1b a 1d (vzor CURRENCY_CONFIG z T2/T3) =====
        Mění se jen označení, čísla zůstávají. 1c má vlastní výběr měny proti CZK.
@@ -2303,6 +2447,7 @@
       if (typeof fillMonthOptions === 'function') fillMonthOptions();
       refreshShownResults();   // Q2: zobrazené výsledky a vysvětlení v novém jazyce
       xferRenderNote();
+      refreshCopyStatuses();   // QA iter-016 Q2: hláška kopírování v novém jazyce
     }
 
     /** T1-2: přepne měnu výsledků v 1a, 1b a 1d, obnoví popisky a přepočítá zobrazené výsledky. */
@@ -3639,6 +3784,7 @@
     /** Vypočítá a zobrazí výsledky dopadu do ročního spendu */
     function calcSpend() {
       const T = TEXTS[currentLang];
+      t1dSpXferResult = null;
       const origRaw  = document.getElementById('t1d-sp-orig').value;
       const newRaw   = document.getElementById('t1d-sp-new').value;
       const volRaw   = document.getElementById('t1d-sp-vol').value;
@@ -3666,6 +3812,7 @@
 
       if (hasError) {
         document.getElementById('t1d-sp-result').style.display = 'none';
+        xferSourceRefresh('t1d-sp');
         return;
       }
 
@@ -3688,6 +3835,8 @@
         : yearImpact({ annualSaving: diffKc, month: Number(monthRaw), oneTime: hasCost ? parseNum(costRaw) : 0 });
 
       renderSpend({ origSpend, newSpend, diffKc, diffPct, impact, month: Number(monthRaw), costWithoutMonth: hasCost && monthRaw === '' });
+      t1dSpXferResult = { diffKc, currency: currentCurrency };
+      xferSourceRefresh('t1d-sp');
     }
 
     /** Zobrazí výsledky dopadu do spendu; impact = výsledek yearImpact, nebo null (T1-7). */
@@ -3750,6 +3899,8 @@
       document.getElementById('t1d-sp-year-rows').style.display = 'none';
       document.getElementById('t1d-sp-year-interpretation').textContent = '';
       document.getElementById('t1d-sp-result').style.display = 'none';
+      t1dSpXferResult = null;
+      xferSourceRefresh('t1d-sp');
     }
 
     /** Inicializace nástroje 1d */
@@ -3816,6 +3967,7 @@
       initCopyResults();
       initRouter();
       xferBoot();
+      xferSourceInit();
     })();
   </script>
 

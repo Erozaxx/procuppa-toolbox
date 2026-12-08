@@ -518,6 +518,7 @@
 
       .tab-btn {
         min-width: 80px;
+        flex-shrink: 0;   /* QA iter-016 Q1: popisek se nesmí smrsknout pod svou šířku, pruh se posouvá */
         padding: var(--space-sm) var(--space-md);
         font-size: var(--font-size-sm);
       }
@@ -568,6 +569,7 @@
     .btn-copy-result:hover { background: var(--color-accent); color: var(--color-accent-text, var(--color-primary)); }
     .btn-copy-result:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
     .copy-result-status { margin: 0; font-size: var(--font-size-sm); color: var(--color-text-muted); }
+    .result-row[hidden] { display: none; }
   </style>
 </head>
 <body>
@@ -607,6 +609,9 @@
     <button class="tab-btn" role="tab" data-tab="tab-2d"
             id="tab-btn-2d" aria-selected="false" aria-controls="tab-2d" tabindex="-1"
             data-i18n="tab2d">Cost breakdown</button>
+    <button class="tab-btn" role="tab" data-tab="tab-2e"
+            id="tab-btn-2e" aria-selected="false" aria-controls="tab-2e" tabindex="-1"
+            data-i18n="tab2e">Dopad na zisk</button>
   </nav>
 
   <!-- MAIN PANELS -->
@@ -1099,6 +1104,187 @@
       </div>
     </section>
 
+    <!-- ===== TAB 2e: DOPAD ÚSPORY NA ZISK (iter-016) ===== -->
+    <section id="tab-2e" class="tool-panel" role="tabpanel" aria-labelledby="tab-btn-2e" hidden>
+      <h1 data-i18n="panel2e_heading">Dopad úspory na zisk</h1>
+
+      <div class="tool-card">
+        <h2 data-i18n="t2e_title">Kolik roční úspora přidá do zisku a marže</h2>
+        <p class="tool-desc" data-i18n="t2e_desc">Převede roční úsporu v nákupu do řeči financí: o kolik vzroste provozní zisk (EBIT) a EBIT marže. Cost avoidance ukáže zvlášť.</p>
+        <p class="tco-hint" data-i18n="t2e_currency_note">Částky zadávejte v libovolné, ale vždy stejné měně.</p>
+
+        <!-- D2b: převzetí roční úspory z 1d (cookie při načtení, nebo vložená data) -->
+        <p id="t2e-xfer-note" class="xfer-note" role="status" hidden></p>
+        <p id="t2e-xfer-cur" class="tco-hint" hidden></p>
+        <details id="t2e-xfer-paste" class="xfer-details">
+          <summary data-i18n="xfer_paste_summary">Vložit data z jiného nástroje</summary>
+          <label for="t2e-xfer-input" data-i18n="xfer_paste_label">Data zkopírovaná z jiného nástroje</label>
+          <textarea id="t2e-xfer-input" class="xfer-json" rows="4" maxlength="2000" autocomplete="off" spellcheck="false"></textarea>
+          <button type="button" class="btn-xfer" id="t2e-xfer-load" data-i18n="xfer_load">Načíst</button>
+        </details>
+
+        <h3 class="tco-section-title" data-i18n="t2e_saving_heading">Úspora za rok</h3>
+        <div class="tco-grid">
+          <div class="input-group">
+            <label for="t2e-hard" data-i18n="t2e_hard">Tvrdá úspora za rok</label>
+            <input type="text" inputmode="decimal" autocomplete="off" id="t2e-hard" class="input-field" aria-describedby="t2e-hard-err">
+            <span id="t2e-hard-err" class="error-msg" role="alert"></span>
+          </div>
+          <div class="input-group">
+            <label for="t2e-avoid" data-i18n="t2e_avoid">Cost avoidance za rok</label>
+            <input type="text" inputmode="decimal" autocomplete="off" id="t2e-avoid" class="input-field" aria-describedby="t2e-avoid-err">
+            <span id="t2e-avoid-err" class="error-msg" role="alert"></span>
+          </div>
+          <div class="input-group">
+            <label for="t2e-real" data-i18n="t2e_real">Realizace v %</label>
+            <input type="text" inputmode="decimal" autocomplete="off" id="t2e-real" class="input-field" aria-describedby="t2e-real-err">
+            <span id="t2e-real-err" class="error-msg" role="alert"></span>
+          </div>
+        </div>
+        <p class="tco-hint" data-i18n="t2e_hard_hint">Tvrdá úspora: náklad proti rozpočtu opravdu klesne a ukáže se ve výsledovce.</p>
+        <p class="tco-hint" data-i18n="t2e_avoid_hint">Cost avoidance: náklad, kterému jste zabránili, třeba ubráněné zdražení. Do zisku a marže se nepočítá, ukážeme ho zvlášť.</p>
+        <p class="tco-hint" data-i18n="t2e_real_hint">Kolik z vyjednané úspory se opravdu projeví (skutečný objem, nákupy mimo smlouvu, jiné oddělení). Prázdné pole znamená 100 %, tedy úsporu potvrzenou controllingem. Platí pro obě úspory.</p>
+
+        <h3 class="tco-section-title" data-i18n="t2e_company_heading">Firma</h3>
+        <div class="tco-grid">
+          <div class="input-group">
+            <label for="t2e-revenue" data-i18n="t2e_revenue">Roční obrat firmy</label>
+            <input type="text" inputmode="decimal" autocomplete="off" id="t2e-revenue" class="input-field" aria-describedby="t2e-revenue-err">
+            <span id="t2e-revenue-err" class="error-msg" role="alert"></span>
+          </div>
+          <div class="input-group">
+            <label for="t2e-margin" data-i18n="t2e_margin">EBIT marže v %</label>
+            <input type="text" inputmode="decimal" autocomplete="off" id="t2e-margin" class="input-field" aria-describedby="t2e-margin-err">
+            <span id="t2e-margin-err" class="error-msg" role="alert"></span>
+          </div>
+        </div>
+        <p class="tco-hint" data-i18n="t2e_margin_hint">EBIT marže říká, kolik firmě zůstane z každé stovky tržby jako provozní zisk. Číslo vám dá controlling, nebo ji spočítáte z výroční zprávy: provozní výsledek / tržby.</p>
+
+        <h3 class="tco-section-title" data-i18n="t2e_unit_heading">Na jednotku (volitelné)</h3>
+        <div class="tco-grid">
+          <div class="input-group">
+            <label for="t2e-volume" data-i18n="t2e_volume">Roční objem (kusy, zakázky, zákazníci)</label>
+            <input type="text" inputmode="decimal" autocomplete="off" id="t2e-volume" class="input-field" aria-describedby="t2e-volume-err">
+            <span id="t2e-volume-err" class="error-msg" role="alert"></span>
+          </div>
+        </div>
+        <p class="tco-hint" data-i18n="t2e_volume_hint">Vyplňte, když chcete vidět snížení nákladu na jednotku. Objem zadejte za stejný rok jako úsporu.</p>
+
+        <div class="tco-actions">
+          <button type="button" class="btn-reset" id="t2e-reset" data-i18n="btn_reset">Resetovat</button>
+          <button type="button" class="btn-reset" id="t2e-example" data-i18n="example_load">Načíst příklad</button>
+        </div>
+
+        <details class="method" id="t2e-method">
+          <summary data-i18n="method_summary">Metodika výpočtu</summary>
+          <div class="method-body">
+            <p data-i18n="t2e_method_intro">Kalkulačka ukáže, co roční úspora v nákupu udělá se ziskem a marží firmy. Počítá jen s úsporou, která se opravdu projeví ve výsledovce. Všechny kroky níže jsou na číslech z tlačítka Načíst příklad: obrat 500 mil., EBIT marže 5 %, tvrdá úspora 2 mil., realizace 100 %.</p>
+            <div class="method-formula">
+              <p class="method-formula-title" data-i18n="t2e_method_margin_title">Co je EBIT marže</p>
+              <p data-i18n="t2e_method_margin_l1">Marže říká, kolik firmě zůstane z každé stovky tržby, když zaplatí všechny provozní náklady: materiál, lidi, energie, služby.</p>
+              <p data-i18n="t2e_method_margin_l2">Marže 5 % znamená, že ze 100 utržených zůstane 5 jako provozní zisk (EBIT). Zbylých 95 spotřebují náklady.</p>
+            </div>
+            <div class="method-formula">
+              <p class="method-formula-title" data-i18n="t2e_method_steps_title">Výpočet krok za krokem</p>
+              <p data-i18n="t2e_method_step1">1. Zisk před úsporou = obrat × marže = 500 mil. × 5 % = 25 mil.</p>
+              <p data-i18n="t2e_method_step2">2. Realizovaná úspora = vyjednaná úspora × realizace = 2 mil. × 100 % = 2 mil.</p>
+              <p data-i18n="t2e_method_step3">3. Zisk po úspoře = zisk před úsporou + realizovaná úspora = 25 mil. + 2 mil. = 27 mil. Ušetřené peníze nikomu neodcházejí, celé se promítnou do provozního zisku (před daní).</p>
+              <p data-i18n="t2e_method_step4">4. Nárůst zisku = realizovaná úspora / zisk před úsporou = 2 mil. / 25 mil. = 8 %.</p>
+              <p data-i18n="t2e_method_step5">5. Marže po úspoře = zisk po úspoře / obrat = 27 mil. / 500 mil. = 5,4 %. Obrat se nemění, marže vzroste z 5,0 na 5,4 %.</p>
+              <p data-i18n="t2e_method_pp">Rozdíl mezi dvěma procenty (5,4 % − 5,0 %) se udává v procentních bodech (p.b.). Marže vzrostla o 0,4 p.b., zisk o 8 %. Obě čísla platí, každé říká něco jiného.</p>
+            </div>
+            <div class="method-formula">
+              <p class="method-formula-title" data-i18n="t2e_method_baseline_title">Proti čemu úsporu měřit</p>
+              <p data-i18n="t2e_method_baseline_l1">Než začnete vyjednávat, dohodněte s controllingem, proti jaké ceně se bude úspora počítat (baseline). Nejlepší je cena z rozpočtu, protože s ní firma ve výsledovce už počítá.</p>
+              <p data-i18n="t2e_method_baseline_l2">Příklad: dodavatel chtěl 110 Kč za kus, v rozpočtu je 100 Kč, vyjednali jste 95 Kč. Úspora je 5 Kč za kus proti rozpočtu, ne 15 Kč proti nabídce dodavatele. Těch 10 Kč nad rozpočtem firma nikdy platit nechtěla, takže zisk nezvednou.</p>
+              <p data-i18n="t2e_method_baseline_l3">Úsporu bez dohodnuté baseline vedení snadno zpochybní a controlling ji ve výsledovce nenajde.</p>
+            </div>
+            <div class="method-formula">
+              <p class="method-formula-title" data-i18n="t2e_method_real_title">Ukazujte úsporu potvrzenou ve výsledovce</p>
+              <p data-i18n="t2e_method_real_l1">Vedení zajímá, o kolik opravdu klesly náklady, ne jakou cenu jste vyjednali. Vyjednaná úspora se zmenší, když se nakoupí méně, než se plánovalo, když část nákupu jde mimo smlouvu nebo když novou cenu nevyužije jiné oddělení.</p>
+              <p data-i18n="t2e_method_real_l2">Na to je pole Realizace. Při realizaci 75 % se z vyjednaných 2 mil. do zisku započte 1,5 mil. Zisk pak vzroste z 25 na 26,5 mil., tedy o 6 %, a marže z 5,0 na 5,3 %.</p>
+              <p data-i18n="t2e_method_real_l3">Sto procent zadávejte, jen když controlling úsporu ve výsledovce potvrdil. Když počítáte dopředu, zadejte raději méně.</p>
+            </div>
+            <div class="method-formula">
+              <p class="method-formula-title" data-i18n="t2e_method_avoid_title">Proč cost avoidance zvlášť</p>
+              <p data-i18n="t2e_method_avoid_l1">Cost avoidance je náklad, kterému jste zabránili. Příklad: dodavatel ohlásil zdražení o 8 % a vy jste ho ubránili. Při nákupu za 10 mil. ročně jste firmu uchránili před 0,8 mil., které by jinak zaplatila.</p>
+              <p data-i18n="t2e_method_avoid_l2">Firmě to pomohlo, ale zisk proti loňsku nevzroste, protože platí stejně jako loni. Kdybyste těch 0,8 mil. přičetli k zisku, výsledovka to nepotvrdí a vedení přestane věřit i tvrdým úsporám.</p>
+              <p data-i18n="t2e_method_avoid_l3">Proto kalkulačka ukazuje cost avoidance na samostatném řádku a do zisku ani marže ho nepočítá.</p>
+              <p data-i18n="t2e_method_avoid_l4">Když rozpočet už se zdražením počítal, je ubráněné zdražení proti rozpočtu tvrdá úspora. Pak ale zadejte i obrat a marži z rozpočtu, ne z výroční zprávy, jinak by zisk vyšel vyšší než skutečnost. O baseline rozhoduje dohoda s controllingem.</p>
+            </div>
+            <p data-i18n="t2e_method_unit">Snížení nákladu na jednotku = realizovaná úspora / roční objem. Při 50 000 kusech ročně: 2 mil. / 50 000 = 40 na kus.</p>
+            <p data-i18n="t2e_method_limits">Kalkulačka počítá s tím, že úspora nemění obrat ani ostatní náklady. Neřeší daň z příjmů, úroky, jednorázové náklady změny (třeba přechod k novému dodavateli) ani to, kdy během roku se úspora projeví. Kolik z roční úspory připadne na letošek, spočítá kalkulačka úspor 1d v části Dopad do spendu.</p>
+          </div>
+        </details>
+
+        <p class="error-msg" id="t2e-form-err" role="alert"></p>
+
+        <!-- Výsledek: v kopii jsou vstupy (kontext), výpočet, výsledky, věta, cost avoidance a předpoklady -->
+        <div class="result-box" id="t2e-result">
+          <div id="t2e-copy-src">
+            <p class="tco-context" id="t2e-result-context"></p>
+            <div class="result-grid">
+              <div class="result-row">
+                <span class="result-row-label" data-i18n="t2e_result_realized">Realizovaná tvrdá úspora za rok</span>
+                <span class="result-row-value" id="t2e-result-realized"></span>
+              </div>
+              <div class="result-row">
+                <span class="result-row-label" data-i18n="t2e_result_profit_before">Zisk (EBIT) před úsporou</span>
+                <span class="result-row-value" id="t2e-result-profit-before"></span>
+              </div>
+              <div class="result-row">
+                <span class="result-row-label" data-i18n="t2e_result_profit_after">Zisk (EBIT) po úspoře</span>
+                <span class="result-row-value" id="t2e-result-profit-after"></span>
+              </div>
+              <div class="result-row">
+                <span class="result-row-label" data-i18n="t2e_result_profit_delta">Nárůst zisku</span>
+                <span class="result-row-value" id="t2e-result-profit-delta"></span>
+              </div>
+              <div class="result-row">
+                <span class="result-row-label" data-i18n="t2e_result_profit_pct">Nárůst zisku v %</span>
+                <span class="result-row-value" id="t2e-result-profit-pct"></span>
+              </div>
+              <div class="result-row">
+                <span class="result-row-label" data-i18n="t2e_result_margin_before">EBIT marže před úsporou</span>
+                <span class="result-row-value" id="t2e-result-margin-before"></span>
+              </div>
+              <div class="result-row">
+                <span class="result-row-label" data-i18n="t2e_result_margin_after">EBIT marže po úspoře</span>
+                <span class="result-row-value" id="t2e-result-margin-after"></span>
+              </div>
+              <div class="result-row">
+                <span class="result-row-label" data-i18n="t2e_result_margin_delta">Změna marže</span>
+                <span class="result-row-value" id="t2e-result-margin-delta"></span>
+              </div>
+              <div class="result-row" id="t2e-unit-row" hidden>
+                <span class="result-row-label" data-i18n="t2e_result_unit">Snížení nákladu na jednotku</span>
+                <span class="result-row-value" id="t2e-result-unit"></span>
+              </div>
+            </div>
+            <p class="tco-warn" id="t2e-warn" role="status" hidden></p>
+            <div class="result-row" id="t2e-avoid-box" hidden>
+              <span class="result-row-label" id="t2e-avoid-label" data-i18n="t2e_result_avoid">Cost avoidance za rok (vykazujeme zvlášť)</span>
+              <span class="result-row-value" id="t2e-result-avoid"></span>
+            </div>
+            <p class="tco-hint" id="t2e-avoid-note" data-i18n="t2e_avoid_note" hidden>Ubráněný náklad firmě pomohl, ale zisk proti loňsku nezvedá. Proto není v zisku ani v marži.</p>
+            <p class="tco-hint" id="t2e-method-line"></p>
+            <div class="result-interpretation">
+              <strong data-i18n="t2e_sentence_label">Věta pro vedení</strong>
+              <p id="t2e-sentence"></p>
+            </div>
+            <p class="tco-hint" id="t2e-assumptions"></p>
+          </div>
+          <div class="copy-result" id="t2e-copy-bar">
+            <button type="button" class="btn-copy-result" id="t2e-copy" data-i18n="copy_result">Kopírovat výsledek</button>
+            <button type="button" class="btn-copy-result" id="t2e-sentence-copy" data-i18n="t2e_sentence_copy">Kopírovat větu</button>
+            <p class="copy-result-status" id="t2e-copy-status" role="status"></p>
+          </div>
+        </div>
+
+        <p class="tool-links"><a data-tool-link="1d" data-i18n="t2e_link_1d">Spočítat roční úsporu ve spendu v kalkulačce úspor ↗</a></p>
+      </div>
+    </section>
+
   </main>
 
   <!-- Chart.js 4.4.4 – stejná verze jako toolbox-1 -->
@@ -1108,6 +1294,118 @@
     /* ===== i18n TEXTS ===== */
     const TEXTS = {
       cs: {
+        tab2e: 'Dopad na zisk',
+        panel2e_heading: 'Dopad úspory na zisk',
+        t2e_title: 'Kolik roční úspora přidá do zisku a marže',
+        t2e_desc: 'Převede roční úsporu v nákupu do řeči financí: o kolik vzroste provozní zisk (EBIT) a EBIT marže. Cost avoidance ukáže zvlášť.',
+        t2e_currency_note: 'Částky zadávejte v libovolné, ale vždy stejné měně.',
+        t2e_saving_heading: 'Úspora za rok',
+        t2e_hard: 'Tvrdá úspora za rok',
+        t2e_avoid: 'Cost avoidance za rok',
+        t2e_real: 'Realizace v %',
+        t2e_hard_hint: 'Tvrdá úspora: náklad proti rozpočtu opravdu klesne a ukáže se ve výsledovce.',
+        t2e_avoid_hint: 'Cost avoidance: náklad, kterému jste zabránili, třeba ubráněné zdražení. Do zisku a marže se nepočítá, ukážeme ho zvlášť.',
+        t2e_real_hint: 'Kolik z vyjednané úspory se opravdu projeví (skutečný objem, nákupy mimo smlouvu, jiné oddělení). Prázdné pole znamená 100 %, tedy úsporu potvrzenou controllingem. Platí pro obě úspory.',
+        t2e_company_heading: 'Firma',
+        t2e_revenue: 'Roční obrat firmy',
+        t2e_margin: 'EBIT marže v %',
+        t2e_margin_hint: 'EBIT marže říká, kolik firmě zůstane z každé stovky tržby jako provozní zisk. Číslo vám dá controlling, nebo ji spočítáte z výroční zprávy: provozní výsledek / tržby.',
+        t2e_unit_heading: 'Na jednotku (volitelné)',
+        t2e_volume: 'Roční objem (kusy, zakázky, zákazníci)',
+        t2e_volume_hint: 'Vyplňte, když chcete vidět snížení nákladu na jednotku. Objem zadejte za stejný rok jako úsporu.',
+        err_t2e_saving_required: 'Zadejte tvrdou úsporu nebo cost avoidance.',
+        err_t2e_real_max: 'Realizace může být nejvýš 100 %. Když se nakoupí víc, než se plánovalo, zadejte vyšší roční úsporu.',
+        err_t2e_revenue_zero: 'Obrat musí být větší než 0.',
+        err_t2e_volume_zero: 'Objem musí být větší než 0. Když ho neznáte, nechte pole prázdné.',
+        err_t2e_exceeds_costs: 'Realizovaná tvrdá úspora je vyšší než všechny náklady firmy (obrat minus zisk). Zkontrolujte, jestli jsou obrat i úspora za rok a ve stejné měně.',
+        t2e_context: 'Obrat {revenue} · EBIT marže {margin} · realizace {real} %',
+        t2e_context_default: 'Obrat {revenue} · EBIT marže {margin} · realizace 100 % (pole nevyplněné)',
+        t2e_result_realized: 'Realizovaná tvrdá úspora za rok',
+        t2e_result_profit_before: 'Zisk (EBIT) před úsporou',
+        t2e_result_profit_after: 'Zisk (EBIT) po úspoře',
+        t2e_result_profit_delta: 'Nárůst zisku',
+        t2e_result_profit_pct: 'Nárůst zisku v %',
+        t2e_result_margin_before: 'EBIT marže před úsporou',
+        t2e_result_margin_after: 'EBIT marže po úspoře',
+        t2e_result_margin_delta: 'Změna marže',
+        t2e_pp: '{v} p.b.',
+        t2e_result_unit: 'Snížení nákladu na jednotku',
+        t2e_result_avoid: 'Cost avoidance za rok (vykazujeme zvlášť)',
+        t2e_result_avoid_real: 'Realizovaná cost avoidance za rok (vykazujeme zvlášť)',
+        t2e_avoid_note: 'Ubráněný náklad firmě pomohl, ale zisk proti loňsku nezvedá. Proto není v zisku ani v marži.',
+        t2e_warn_loss: 'Zisk před úsporou je nulový nebo záporný, nárůst zisku v % proto nejde spočítat. Ukazujeme změnu v částce a v marži.',
+        t2e_warn_exceeds_profit: 'Úspora je vyšší než dnešní zisk, proto vychází nárůst přes 100 %. Než číslo ukážete vedení, ověřte baseline s controllingem.',
+        t2e_warn_real_zero: 'Při realizaci 0 % se nepromítne žádná úspora, tvrdá ani cost avoidance.',
+        t2e_warn_real_default: 'Realizace není vyplněná, počítáme se 100 %. To platí jen pro úsporu, kterou controlling ve výsledovce potvrdil.',
+        t2e_warn_real_xfer: 'Úspora převzatá z 1d je vyjednaná při plánovaném objemu, ve výsledovce zatím není potvrzená. Realizace není vyplněná, počítáme se 100 %, doplňte ji.',
+        t2e_method_line: 'Výpočet: zisk = obrat × EBIT marže; zisk po úspoře = zisk + tvrdá úspora × realizace; marže po úspoře = zisk po úspoře / obrat.',
+        t2e_sentence_label: 'Věta pro vedení',
+        t2e_sentence_copy: 'Kopírovat větu',
+        t2e_s_pct: 'Úspora {saving} zvedá zisk o {pct} % a {margin}.',
+        t2e_s_pct_real: 'Realizovaná úspora {saving} ({real} % {zh} {hard}) zvedá zisk o {pct} % a {margin}.',
+        t2e_s_loss: 'Úspora {saving} zlepšuje provozní výsledek o stejnou částku a {margin}.',
+        t2e_s_loss_real: 'Realizovaná úspora {saving} ({real} % {zh} {hard}) zlepšuje provozní výsledek o stejnou částku a {margin}.',
+        t2e_s_zero: 'Tvrdá úspora se do zisku nepromítne: zisk zůstává {profit} a marže {m0} %.',
+        t2e_s_margin: 'marži {z0} {m0} na {m1} %',
+        t2e_s_margin_flat: 'marže se prakticky nemění ({m0} %)',
+        t2e_s_lt: 'méně než {v}',
+        t2e_s_exceeds: 'Úspora je vyšší než dnešní zisk, číslo ověřte s controllingem.',
+        t2e_s_xfer_unconfirmed: 'Jde o vyjednanou úsporu, ve výsledovce zatím není potvrzená.',
+        t2e_s_avoid: 'Cost avoidance {avoid} vykazujeme zvlášť, zisk proti loňsku nezvedá.',
+        t2e_s_avoid_real: 'Realizovanou cost avoidance {avoid} ({real} % {za} {avoidAll}) vykazujeme zvlášť, zisk proti loňsku nezvedá.',
+        t2e_assumptions: 'Předpoklad: úspora nemění obrat ani ostatní náklady. Zisk je provozní (EBIT), před úroky a daní.',
+        t2e_link_1d: 'Spočítat roční úsporu ve spendu v kalkulačce úspor ↗',
+        t2e_xfer_cur: 'Převzatá roční úspora je v měně {cur}. Obrat zadejte ve stejné měně. Je to vyjednaná úspora při plánovaném objemu, ne úspora potvrzená ve výsledovce, proto doplňte realizaci. Jednorázové náklady z 1d se nepřenášejí. Když původní cena v 1d nebyla cena z rozpočtu, spočítejte v 1d tvrdou úsporu proti rozpočtu a ubráněné zdražení zadejte do cost avoidance.',
+        t2e_method_intro: 'Kalkulačka ukáže, co roční úspora v nákupu udělá se ziskem a marží firmy. Počítá jen s úsporou, která se opravdu projeví ve výsledovce. Všechny kroky níže jsou na číslech z tlačítka Načíst příklad: obrat 500 mil., EBIT marže 5 %, tvrdá úspora 2 mil., realizace 100 %.',
+        t2e_method_margin_title: 'Co je EBIT marže',
+        t2e_method_margin_l1: 'Marže říká, kolik firmě zůstane z každé stovky tržby, když zaplatí všechny provozní náklady: materiál, lidi, energie, služby.',
+        t2e_method_margin_l2: 'Marže 5 % znamená, že ze 100 utržených zůstane 5 jako provozní zisk (EBIT). Zbylých 95 spotřebují náklady.',
+        t2e_method_steps_title: 'Výpočet krok za krokem',
+        t2e_method_step1: '1. Zisk před úsporou = obrat × marže = 500 mil. × 5 % = 25 mil.',
+        t2e_method_step2: '2. Realizovaná úspora = vyjednaná úspora × realizace = 2 mil. × 100 % = 2 mil.',
+        t2e_method_step3: '3. Zisk po úspoře = zisk před úsporou + realizovaná úspora = 25 mil. + 2 mil. = 27 mil. Ušetřené peníze nikomu neodcházejí, celé se promítnou do provozního zisku (před daní).',
+        t2e_method_step4: '4. Nárůst zisku = realizovaná úspora / zisk před úsporou = 2 mil. / 25 mil. = 8 %.',
+        t2e_method_step5: '5. Marže po úspoře = zisk po úspoře / obrat = 27 mil. / 500 mil. = 5,4 %. Obrat se nemění, marže vzroste z 5,0 na 5,4 %.',
+        t2e_method_pp: 'Rozdíl mezi dvěma procenty (5,4 % − 5,0 %) se udává v procentních bodech (p.b.). Marže vzrostla o 0,4 p.b., zisk o 8 %. Obě čísla platí, každé říká něco jiného.',
+        t2e_method_baseline_title: 'Proti čemu úsporu měřit',
+        t2e_method_baseline_l1: 'Než začnete vyjednávat, dohodněte s controllingem, proti jaké ceně se bude úspora počítat (baseline). Nejlepší je cena z rozpočtu, protože s ní firma ve výsledovce už počítá.',
+        t2e_method_baseline_l2: 'Příklad: dodavatel chtěl 110 Kč za kus, v rozpočtu je 100 Kč, vyjednali jste 95 Kč. Úspora je 5 Kč za kus proti rozpočtu, ne 15 Kč proti nabídce dodavatele. Těch 10 Kč nad rozpočtem firma nikdy platit nechtěla, takže zisk nezvednou.',
+        t2e_method_baseline_l3: 'Úsporu bez dohodnuté baseline vedení snadno zpochybní a controlling ji ve výsledovce nenajde.',
+        t2e_method_real_title: 'Ukazujte úsporu potvrzenou ve výsledovce',
+        t2e_method_real_l1: 'Vedení zajímá, o kolik opravdu klesly náklady, ne jakou cenu jste vyjednali. Vyjednaná úspora se zmenší, když se nakoupí méně, než se plánovalo, když část nákupu jde mimo smlouvu nebo když novou cenu nevyužije jiné oddělení.',
+        t2e_method_real_l2: 'Na to je pole Realizace. Při realizaci 75 % se z vyjednaných 2 mil. do zisku započte 1,5 mil. Zisk pak vzroste z 25 na 26,5 mil., tedy o 6 %, a marže z 5,0 na 5,3 %.',
+        t2e_method_real_l3: 'Sto procent zadávejte, jen když controlling úsporu ve výsledovce potvrdil. Když počítáte dopředu, zadejte raději méně.',
+        t2e_method_avoid_title: 'Proč cost avoidance zvlášť',
+        t2e_method_avoid_l1: 'Cost avoidance je náklad, kterému jste zabránili. Příklad: dodavatel ohlásil zdražení o 8 % a vy jste ho ubránili. Při nákupu za 10 mil. ročně jste firmu uchránili před 0,8 mil., které by jinak zaplatila.',
+        t2e_method_avoid_l2: 'Firmě to pomohlo, ale zisk proti loňsku nevzroste, protože platí stejně jako loni. Kdybyste těch 0,8 mil. přičetli k zisku, výsledovka to nepotvrdí a vedení přestane věřit i tvrdým úsporám.',
+        t2e_method_avoid_l3: 'Proto kalkulačka ukazuje cost avoidance na samostatném řádku a do zisku ani marže ho nepočítá.',
+        t2e_method_avoid_l4: 'Když rozpočet už se zdražením počítal, je ubráněné zdražení proti rozpočtu tvrdá úspora. Pak ale zadejte i obrat a marži z rozpočtu, ne z výroční zprávy, jinak by zisk vyšel vyšší než skutečnost. O baseline rozhoduje dohoda s controllingem.',
+        t2e_method_unit: 'Snížení nákladu na jednotku = realizovaná úspora / roční objem. Při 50 000 kusech ročně: 2 mil. / 50 000 = 40 na kus.',
+        t2e_method_limits: 'Kalkulačka počítá s tím, že úspora nemění obrat ani ostatní náklady. Neřeší daň z příjmů, úroky, jednorázové náklady změny (třeba přechod k novému dodavateli) ani to, kdy během roku se úspora projeví. Kolik z roční úspory připadne na letošek, spočítá kalkulačka úspor 1d v části Dopad do spendu.',
+        xfer_paste_summary: 'Vložit data z jiného nástroje',
+        xfer_paste_label: 'Data zkopírovaná z jiného nástroje',
+        xfer_load: 'Načíst',
+        xfer_ok: 'Převzato z: {source}. Zkontrolujte hodnoty.',
+        xfer_ok_invalid: 'Převzato z: {source}. Některá pole nejsou platná, zkontrolujte je.',
+        xfer_err_empty: 'Vložte text zkopírovaný z jiného nástroje.',
+        xfer_err_tooLarge: 'Text je příliš dlouhý, nejde o data z toolboxu.',
+        xfer_err_badJson: 'Text není ve formátu dat z toolboxu. Zkopírujte ho znovu celý.',
+        xfer_err_version: 'Data jsou z jiné verze toolboxu a nejdou načíst.',
+        xfer_err_badRoute: 'Tato data nejsou určená pro tento nástroj.',
+        xfer_err_otherFile: 'Data jsou určená pro jiný toolbox ({target}). Otevřete ho a vložte je tam.',
+        xfer_err_value: 'Data obsahují neplatnou nebo chybějící hodnotu ({field}). Nic nebylo vyplněno.',
+        xfer_err_range: 'Hodnota {field} je mimo povolený rozsah. Nic nebylo vyplněno.',
+        xfer_err_expired: 'Přenos vypršel (platí 10 minut). Zopakujte ho ve zdrojovém nástroji.',
+        xfer_field_unknown: 'neznámá položka',
+        xfer_toolbox_t1: 'Kalkulačky',
+        xfer_toolbox_t2: 'Náklady',
+        xfer_toolbox_t3: 'Dodavatelé',
+        xfer_toolbox_t4: 'Logistika',
+        xfer_toolbox_t5: 'Finance',
+        xfer_toolbox_t6: 'Rychlá pomoc',
+        xfer_src_t1_1d: 'Kalkulačka úspor, Dopad do spendu (roční úspora)',
+        xfer_f_saving: 'Roční úspora',
+        xfer_currency: 'Měna',
         method_summary: 'Metodika výpočtu',
         example_load: 'Načíst příklad',
         same_currency_note: 'Částky mají měnu vstupů.',
@@ -1366,6 +1664,118 @@
         t2d_err_min_two:        'Zadejte alespoň dvě složky s hodnotou větší než 0',
       },
       en: {
+        tab2e: 'Profit impact',
+        panel2e_heading: 'Impact of savings on profit',
+        t2e_title: 'How much an annual saving adds to profit and margin',
+        t2e_desc: 'Translates an annual procurement saving into the language of finance: how much operating profit (EBIT) and the EBIT margin go up. Cost avoidance is shown separately.',
+        t2e_currency_note: 'Enter amounts in any currency, but always the same one.',
+        t2e_saving_heading: 'Saving per year',
+        t2e_hard: 'Hard saving per year',
+        t2e_avoid: 'Cost avoidance per year',
+        t2e_real: 'Realisation in %',
+        t2e_hard_hint: 'Hard saving: the cost really drops against the budget and shows in the P&L.',
+        t2e_avoid_hint: 'Cost avoidance: a cost you prevented, for example a price increase you fended off. It is not counted in profit or margin, we show it separately.',
+        t2e_real_hint: 'How much of the negotiated saving actually materialises (actual volume, off-contract buying, other departments). An empty field means 100 %, i.e. a saving confirmed by controlling. Applies to both savings.',
+        t2e_company_heading: 'Company',
+        t2e_revenue: 'Annual revenue',
+        t2e_margin: 'EBIT margin in %',
+        t2e_margin_hint: 'The EBIT margin says how much of every hundred of sales the company keeps as operating profit. Controlling will give you the figure, or you can work it out from the annual report: operating result / sales.',
+        t2e_unit_heading: 'Per unit (optional)',
+        t2e_volume: 'Annual volume (units, orders, customers)',
+        t2e_volume_hint: 'Fill in to see the cost reduction per unit. Enter the volume for the same year as the saving.',
+        err_t2e_saving_required: 'Enter a hard saving or cost avoidance.',
+        err_t2e_real_max: 'Realisation can be at most 100 %. If you buy more than planned, enter a higher annual saving.',
+        err_t2e_revenue_zero: 'Revenue must be greater than 0.',
+        err_t2e_volume_zero: 'Volume must be greater than 0. If you do not know it, leave the field empty.',
+        err_t2e_exceeds_costs: 'The realised hard saving is higher than all company costs (revenue minus profit). Check that revenue and saving are both per year and in the same currency.',
+        t2e_context: 'Revenue {revenue} · EBIT margin {margin} · realisation {real} %',
+        t2e_context_default: 'Revenue {revenue} · EBIT margin {margin} · realisation 100 % (field left empty)',
+        t2e_result_realized: 'Realised hard saving per year',
+        t2e_result_profit_before: 'Profit (EBIT) before the saving',
+        t2e_result_profit_after: 'Profit (EBIT) after the saving',
+        t2e_result_profit_delta: 'Profit increase',
+        t2e_result_profit_pct: 'Profit increase in %',
+        t2e_result_margin_before: 'EBIT margin before the saving',
+        t2e_result_margin_after: 'EBIT margin after the saving',
+        t2e_result_margin_delta: 'Margin change',
+        t2e_pp: '{v} pp',
+        t2e_result_unit: 'Cost reduction per unit',
+        t2e_result_avoid: 'Cost avoidance per year (reported separately)',
+        t2e_result_avoid_real: 'Realised cost avoidance per year (reported separately)',
+        t2e_avoid_note: 'The avoided cost helped the company, but it does not raise profit compared with last year. That is why it is not in profit or margin.',
+        t2e_warn_loss: 'Profit before the saving is zero or negative, so the profit increase in % cannot be calculated. We show the change in amount and in margin.',
+        t2e_warn_exceeds_profit: 'The saving is higher than current profit, so the increase is over 100 %. Check the baseline with controlling before you show the figure to management.',
+        t2e_warn_real_zero: 'At 0 % realisation no saving counts, neither the hard saving nor cost avoidance.',
+        t2e_warn_real_default: 'Realisation is empty, so we count 100 %. That only applies to a saving controlling has confirmed in the P&L.',
+        t2e_warn_real_xfer: 'The saving taken over from 1d is negotiated at the planned volume and not yet confirmed in the P&L. Realisation is empty, so we count 100 %, please fill it in.',
+        t2e_method_line: 'Calculation: profit = revenue × EBIT margin; profit after the saving = profit + hard saving × realisation; margin after the saving = profit after the saving / revenue.',
+        t2e_sentence_label: 'Sentence for management',
+        t2e_sentence_copy: 'Copy sentence',
+        t2e_s_pct: 'A saving of {saving} raises profit by {pct} % and {margin}.',
+        t2e_s_pct_real: 'A realised saving of {saving} ({real} % of {hard}) raises profit by {pct} % and {margin}.',
+        t2e_s_loss: 'A saving of {saving} improves the operating result by the same amount and {margin}.',
+        t2e_s_loss_real: 'A realised saving of {saving} ({real} % of {hard}) improves the operating result by the same amount and {margin}.',
+        t2e_s_zero: 'The hard saving does not reach profit: profit stays at {profit} and the margin at {m0} %.',
+        t2e_s_margin: 'the margin from {m0} to {m1} %',
+        t2e_s_margin_flat: 'the margin stays practically unchanged at {m0} %',
+        t2e_s_lt: 'less than {v}',
+        t2e_s_exceeds: 'The saving is higher than current profit, check the figure with controlling.',
+        t2e_s_xfer_unconfirmed: 'This is a negotiated saving, not yet confirmed in the P&L.',
+        t2e_s_avoid: 'Cost avoidance of {avoid} is reported separately, it does not raise profit compared with last year.',
+        t2e_s_avoid_real: 'Realised cost avoidance of {avoid} ({real} % of {avoidAll}) is reported separately, it does not raise profit compared with last year.',
+        t2e_assumptions: 'Assumption: the saving changes neither revenue nor other costs. Profit is operating profit (EBIT), before interest and tax.',
+        t2e_link_1d: 'Calculate the annual saving in spend in the savings calculator ↗',
+        t2e_xfer_cur: 'The transferred annual saving is in {cur}. Enter revenue in the same currency. It is a negotiated saving at the planned volume, not a saving confirmed in the P&L, so fill in the realisation. One-off costs from 1d are not transferred. If the original price in 1d was not the budget price, calculate the hard saving against the budget in 1d and enter the fended-off price increase as cost avoidance.',
+        t2e_method_intro: 'The calculator shows what an annual procurement saving does to company profit and margin. It only counts a saving that really shows in the P&L. All steps below use the numbers from the Load example button: revenue 500 m, EBIT margin 5 %, hard saving 2 m, realisation 100 %.',
+        t2e_method_margin_title: 'What the EBIT margin is',
+        t2e_method_margin_l1: 'The margin says how much of every hundred of sales the company keeps after paying all operating costs: materials, people, energy, services.',
+        t2e_method_margin_l2: 'A 5 % margin means that out of 100 of sales, 5 stays as operating profit (EBIT). The other 95 goes on costs.',
+        t2e_method_steps_title: 'Step by step',
+        t2e_method_step1: '1. Profit before the saving = revenue × margin = 500 m × 5 % = 25 m.',
+        t2e_method_step2: '2. Realised saving = negotiated saving × realisation = 2 m × 100 % = 2 m.',
+        t2e_method_step3: '3. Profit after the saving = profit before + realised saving = 25 m + 2 m = 27 m. The money saved goes to nobody else, all of it shows up in operating profit (before tax).',
+        t2e_method_step4: '4. Profit increase = realised saving / profit before the saving = 2 m / 25 m = 8 %.',
+        t2e_method_step5: '5. Margin after the saving = profit after the saving / revenue = 27 m / 500 m = 5.4 %. Revenue does not change, the margin goes from 5.0 to 5.4 %.',
+        t2e_method_pp: 'The difference between two percentages (5.4 % − 5.0 %) is measured in percentage points (pp). The margin went up by 0.4 pp, profit by 8 %. Both figures are right, each says something different.',
+        t2e_method_baseline_title: 'What to measure the saving against',
+        t2e_method_baseline_l1: 'Before you negotiate, agree with controlling which price the saving will be measured against (the baseline). The budget price is best, because the company already counts on it in the P&L.',
+        t2e_method_baseline_l2: 'Example: the supplier asked CZK 110 per unit, the budget says CZK 100, you negotiated CZK 95. The saving is CZK 5 per unit against the budget, not CZK 15 against the supplier offer. The company never meant to pay the CZK 10 above budget, so it does not raise profit.',
+        t2e_method_baseline_l3: 'Management can easily question a saving without an agreed baseline, and controlling will not find it in the P&L.',
+        t2e_method_real_title: 'Show the saving confirmed in the P&L',
+        t2e_method_real_l1: 'Management wants to know how much costs really went down, not which price you negotiated. A negotiated saving shrinks when less is bought than planned, when part of the buying goes off contract or when another department does not use the new price.',
+        t2e_method_real_l2: 'That is what the Realisation field is for. At 75 % realisation, 1.5 m of the negotiated 2 m counts towards profit. Profit then goes from 25 to 26.5 m, which is 6 %, and the margin from 5.0 to 5.3 %.',
+        t2e_method_real_l3: 'Enter 100 % only when controlling has confirmed the saving in the P&L. When you calculate ahead, enter less.',
+        t2e_method_avoid_title: 'Why cost avoidance is separate',
+        t2e_method_avoid_l1: 'Cost avoidance is a cost you prevented. Example: the supplier announced an 8 % price increase and you fended it off. With purchases of 10 m a year, you saved the company 0.8 m it would otherwise have paid.',
+        t2e_method_avoid_l2: 'It helped the company, but profit does not go up compared with last year, because it pays the same as last year. If you added the 0.8 m to profit, the P&L would not confirm it and management would stop trusting hard savings too.',
+        t2e_method_avoid_l3: 'That is why the calculator shows cost avoidance on a separate line and does not count it in profit or margin.',
+        t2e_method_avoid_l4: 'If the budget already included the price increase, the fended-off increase is a hard saving against the budget. Then also enter revenue and margin from the budget, not from the annual report, otherwise profit comes out higher than it really is. The baseline agreed with controlling decides.',
+        t2e_method_unit: 'Cost reduction per unit = realised saving / annual volume. With 50,000 units a year: 2 m / 50,000 = 40 per unit.',
+        t2e_method_limits: 'The calculator assumes the saving changes neither revenue nor other costs. It does not handle income tax, interest, one-off costs of the change (for example switching to a new supplier) or when during the year the saving starts. How much of the annual saving falls into this year is calculated by the savings calculator 1d, part Impact on spend.',
+        xfer_paste_summary: 'Paste data from another tool',
+        xfer_paste_label: 'Data copied from another tool',
+        xfer_load: 'Load',
+        xfer_ok: 'Taken over from: {source}. Please check the values.',
+        xfer_ok_invalid: 'Taken over from: {source}. Some fields are not valid, please check them.',
+        xfer_err_empty: 'Paste the text copied from another tool.',
+        xfer_err_tooLarge: 'The text is too long to be toolbox data.',
+        xfer_err_badJson: 'This is not toolbox data. Copy the whole text again.',
+        xfer_err_version: 'The data comes from a different toolbox version and cannot be loaded.',
+        xfer_err_badRoute: 'This data is not meant for this tool.',
+        xfer_err_otherFile: 'The data is meant for another toolbox ({target}). Open it and paste the data there.',
+        xfer_err_value: 'The data contains an invalid or missing value ({field}). Nothing was filled in.',
+        xfer_err_range: '{field} is out of the allowed range. Nothing was filled in.',
+        xfer_err_expired: 'The transfer has expired (valid for 10 minutes). Repeat it in the source tool.',
+        xfer_field_unknown: 'unknown item',
+        xfer_toolbox_t1: 'Calculators',
+        xfer_toolbox_t2: 'Costs',
+        xfer_toolbox_t3: 'Suppliers',
+        xfer_toolbox_t4: 'Logistics',
+        xfer_toolbox_t5: 'Finance',
+        xfer_toolbox_t6: 'Quick help',
+        xfer_src_t1_1d: 'Savings calculator, Impact on spend (annual saving)',
+        xfer_f_saving: 'Annual saving',
+        xfer_currency: 'Currency',
         method_summary: 'Calculation method',
         example_load: 'Load example',
         same_currency_note: 'Amounts are in the currency of the inputs.',
@@ -1653,7 +2063,7 @@
     };
     const TOOLBOX_LINK_TARGET = '_top';   // '_top' | '_self' | '_blank'
     const TOOLBOX_DEEP_LINK = true;       // false = odkaz bez #tool=… (otevře výchozí tab)
-    const TOOLBOX_TOOLS = ['2a', '2b', '2c', '2d'];   // taby tohoto souboru (router)
+    const TOOLBOX_TOOLS = ['2a', '2b', '2c', '2d', '2e'];   // taby tohoto souboru (router)
 
     /* ===== D2: ROUTER #tool= A ODKAZY =====
        Blok mezi značkami ROUTER-SHARED je ve všech šesti toolboxech textově shodný (hlídá iter-013-gates.js, brána R).
@@ -1733,7 +2143,7 @@
     const XFER_MAX_BYTES = 1024;   // délka zakódované hodnoty cookie
     const XFER_MAX_PASTE = 2000;   // znaků ve vkládacím poli
     const XFER_MAX_DP = 6;         // desetinná místa čísla v payloadu
-    const XFER_ID = /^t([1-6])-\1[a-d]$/;
+    const XFER_ID = /^t([1-6])-\1[a-f]$/;
     const xferHas = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
     /** Adresář cesty URL: '/procuppa-toolbox/toolbox-2-naklady.html' → '/procuppa-toolbox/'. Nečitelná cesta → '/'. */
@@ -1897,9 +2307,27 @@
       { btn: 't2b-copy', src: 't2b-copy-src', status: 't2b-copy-status' },
       { btn: 't2c-copy', src: 't2c-copy-src', status: 't2c-copy-status' },
       { btn: 't2d-copy', src: 't2d-copy-src', status: 't2d-copy-status' },
+      { btn: 't2e-copy', src: 't2e-copy-src', status: 't2e-copy-status' },
     ];
     const COPY_STATUS_MS = { copied: 3000, selected: 8000 };
     const copyStatusTimers = {};
+    const copyStatusShown = {};   // feedbackId → 'copied' | 'selected', dokud hláška svítí; setLang ji přeloží (QA iter-016 Q2)
+
+    /** Hláška po kopírování v aktuálním jazyce; po COPY_STATUS_MS zmizí. */
+    function setCopyStatus(feedbackId, r) {
+      const status = document.getElementById(feedbackId);
+      copyStatusShown[feedbackId] = r;
+      status.textContent = TEXTS[currentLang][r === 'copied' ? 'copy_done' : 'copy_selected'];
+      clearTimeout(copyStatusTimers[feedbackId]);
+      copyStatusTimers[feedbackId] = setTimeout(() => { status.textContent = ''; delete copyStatusShown[feedbackId]; }, COPY_STATUS_MS[r] || COPY_STATUS_MS.selected);
+    }
+
+    /** setLang: svítící hlášky kopírování znovu v novém jazyce. */
+    function refreshCopyStatuses() {
+      Object.keys(copyStatusShown).forEach(id => {
+        document.getElementById(id).textContent = TEXTS[currentLang][copyStatusShown[id] === 'copied' ? 'copy_done' : 'copy_selected'];
+      });
+    }
 
     /** Viditelný text výsledku po řádcích, bez prázdných řádků a okrajových mezer. */
     function copyResultText(el) {
@@ -1909,14 +2337,10 @@
     /** D4: zkopíruje výsledek `resultBoxId` a ohlásí to v `feedbackId`. → Promise<'copied' | 'selected'>. */
     function copyResult(resultBoxId, feedbackId) {
       const box = document.getElementById(resultBoxId);
-      const status = document.getElementById(feedbackId);
       return copyText(copyResultText(box), box)
         .catch(() => 'selected')
         .then(r => {
-          const T = TEXTS[currentLang];
-          status.textContent = r === 'copied' ? T.copy_done : T.copy_selected;
-          clearTimeout(copyStatusTimers[feedbackId]);
-          copyStatusTimers[feedbackId] = setTimeout(() => { status.textContent = ''; }, COPY_STATUS_MS[r] || COPY_STATUS_MS.selected);
+          setCopyStatus(feedbackId, r);
           return r;
         });
     }
@@ -1948,7 +2372,7 @@
       return { orig: xferRound(base), new: xferRound(targetPrice), cur: currency };
     }
 
-    /* ===== D2b: ZDROJ PŘENOSU – obsluha (stejná v toolbox-2 a toolbox-3) =====
+    /* ===== D2b: ZDROJ PŘENOSU – obsluha (stejná v toolbox-1, toolbox-2 a toolbox-3) =====
        Prvky s prefixem nástroje p: <p>-xfer (blok), -xfer-btn (odkaz „Přenést do …“), -xfer-hint, -xfer-status,
        -xfer-fallback (<details>), -xfer-json (readonly textarea), -xfer-copy. Hodnoty jdou z výsledku výpočtu,
        nikdy z textu v DOM. */
@@ -2066,6 +2490,12 @@
       }).format(value);
     }
 
+    /** Šablona textu: {klíč} → hodnota, jeden průchod, neznámý klíč zůstane. Náhrada funkcí, aby se „$“ v hodnotě
+        nečetl jako vzor String.replace a {…} v textu od uživatele se znovu nevyhodnotilo (2c, 2d, 2e). */
+    function fillTpl(s, vars) {
+      return String(s).replace(/\{(\w+)\}/g, (m, k) => (Object.prototype.hasOwnProperty.call(vars, k) ? vars[k] : m));
+    }
+
     /* ===== D1: ČTENÍ ČÍSEL PODLE JAZYKA =====
        Blok mezi značkami D1-SHARED je ve všech převedených toolboxech textově shodný
        (hlídá iter-013-gates.js). Neměnit v jednom souboru bez ostatních.
@@ -2162,6 +2592,346 @@
       box.querySelectorAll('[data-method-variant]').forEach(el => { el.hidden = el.getAttribute('data-method-variant') !== variant; });
     }
     // FORM-SHARED-END
+
+    /* ===== NÁSTROJ 2e: DOPAD ÚSPORY NA ZISK (iter-016) =====
+       Čisté jádro: nesahá na DOM, nevrací text, nezaokrouhluje (zaokrouhluje až render). */
+    const PI_MAX = 1e15;          // obrat a úspory; double nese do 1e15 celé jednotky s rezervou (krok 0,125)
+    const PI_VOLUME_MAX = 1e12;
+    const PI_EPS = 1e-12;         // relativní tolerance kontroly úspory nad náklady (review T-002 N-8)
+
+    /** Dopad roční úspory na zisk a marži.
+        → { profitBefore, profitAfter, hardReal, avoidReal, profitPct (null při zisku před ≤ 0), marginBefore, marginAfter,
+            marginDelta (p.b.), perUnit (null bez objemu), exceedsProfit } | { error: 'revenue' | 'margin' | 'hard' | 'avoid'
+            | 'real' | 'volume' | 'exceedsCosts' }. Cost avoidance do zisku ani marže nevstupuje. */
+    function profitImpact({ revenue, marginPct, hard = 0, avoid = 0, realPct = 100, volume = null }) {
+      if (!(revenue > 0 && revenue <= PI_MAX)) return { error: 'revenue' };
+      if (!(marginPct >= -100 && marginPct <= 100)) return { error: 'margin' };
+      if (!(hard >= 0 && hard <= PI_MAX)) return { error: 'hard' };
+      if (!(avoid >= 0 && avoid <= PI_MAX)) return { error: 'avoid' };
+      if (!(realPct >= 0 && realPct <= 100)) return { error: 'real' };
+      if (volume !== null && !(volume > 0 && volume <= PI_VOLUME_MAX)) return { error: 'volume' };
+      const profitBefore = revenue * marginPct / 100;
+      const hardReal = hard * realPct / 100;
+      const avoidReal = avoid * realPct / 100;
+      // Úspora nemůže být větší než všechny náklady firmy (obrat − zisk); jinak jsou vstupy v jiných jednotkách.
+      // Tolerance PI_EPS × obrat: hranice „úspora = náklady“ platí i tam, kde odečet v plovoucí čárce ujede (100 − 99,9).
+      if (hardReal > revenue - profitBefore + revenue * PI_EPS) return { error: 'exceedsCosts' };
+      const profitAfter = profitBefore + hardReal;
+      return {
+        profitBefore, profitAfter, hardReal, avoidReal,
+        profitPct: profitBefore > 0 ? hardReal * 100 / profitBefore : null,
+        marginBefore: marginPct,
+        marginAfter: profitAfter * 100 / revenue,
+        marginDelta: hardReal * 100 / revenue,
+        perUnit: volume === null ? null : hardReal / volume,
+        exceedsProfit: profitBefore > 0 && hardReal > profitBefore,
+      };
+    }
+
+    /** Věta: částka zkráceně podle jazyka („2 mil.“, „800 tis.“ / „2M“), nejvýš 1 desetinné místo. */
+    function piCompact(x) {
+      return new Intl.NumberFormat(TEXTS[currentLang].numLocale, { notation: 'compact', maximumFractionDigits: 1 }).format(x);
+    }
+    /** Věta pod 100 %: realizovaná a vyjednaná částka zkráceně. Když zkrácené vyjdou stejně, i když se liší
+        („2 mil. (99,99 % ze 2 mil.)“), tak obě celé, případně na 2 místa, aby rozdíl byl ve větě vidět (review T-007 N-4). */
+    function piCompactPair(part, whole) {
+      const c = [piCompact(part), piCompact(whole)];
+      if (part === whole || c[0] !== c[1]) return c;
+      const d = formAmount(part, 0) === formAmount(whole, 0) ? 2 : 0;
+      return [formAmount(part, d), formAmount(whole, d)];
+    }
+    /** Věta: procento nárůstu zisku, nejvýš 1 desetinné místo; kladné pod 0,05 na 2 místa, aby nevyšlo „0 %“.
+        Kladné, které by ani na 2 místa nebylo vidět (pod 0,005), je „méně než 0,01“. */
+    function piPct(x) {
+      const T = TEXTS[currentLang];
+      if (x > 0 && x < 0.005) return fillTpl(T.t2e_s_lt, { v: new Intl.NumberFormat(T.numLocale, { minimumFractionDigits: 2 }).format(0.01) });
+      const d = x > 0 && x < 0.05 ? 2 : 1;
+      return new Intl.NumberFormat(T.numLocale, { maximumFractionDigits: d }).format(x);
+    }
+    /** Věta: marže před a po na 1 desetinné místo („5,0“, „5,4“); kdyby vyšly stejně a liší se, tak na 2 místa.
+        Když se neliší ani na 2 místa, vrátí dvě stejná čísla na 1 místo a věta řekne, že se marže prakticky nemění. */
+    function piMarginPair(m0, m1) {
+      const same = d => formAmount(m0, d) === formAmount(m1, d);
+      const d = m0 !== m1 && same(1) && !same(2) ? 2 : 1;
+      return [formAmount(m0, d), formAmount(m1, d)];
+    }
+    /** Předložka „z“, nebo „ze“ před číslem v české větě, podle první vyslovené číslovky: ze dvou, ze tří, ze čtyř,
+        ze šesti, ze sedmi, ze dvanácti, ze sta; z pěti, z jednoho, z tisíce, z milionu, z minus jedné. */
+    function piZ(numText) {
+      const m = String(numText).replace(/[\s\u00a0\u202f]/g, '').match(/^\d+/);
+      if (!m) return 'z';
+      const s = m[0].replace(/^0+(?=\d)/, '');
+      const g = Number(s.slice(0, s.length % 3 || 3));   // nejvyšší trojice číslic
+      if (g === 1 && s.length > 3) return 'z';           // tisíc, milion, miliarda
+      if (g >= 100) return [1, 2, 3, 4, 6, 7].indexOf(Math.floor(g / 100)) >= 0 ? 'ze' : 'z';
+      if (g >= 20) return [2, 3, 4, 6, 7].indexOf(Math.floor(g / 10)) >= 0 ? 'ze' : 'z';
+      return [2, 3, 4, 6, 7, 12, 13, 14, 16, 17].indexOf(g) >= 0 ? 'ze' : 'z';
+    }
+
+    const PI_IDS = ['t2e-hard', 't2e-avoid', 't2e-real', 't2e-revenue', 't2e-margin', 't2e-volume'];
+    const PI_RULES = {
+      amount: { min: 0, max: PI_MAX },
+      real: { min: 0, max: 100 },
+      margin: { min: -100, max: 100 },
+      volume: { min: 0, max: PI_VOLUME_MAX },
+    };
+
+    function piFormError(msg) {
+      const el = document.getElementById('t2e-form-err');
+      el.textContent = msg;
+      el.classList.toggle('visible', msg !== '');
+    }
+
+    function hideProfitImpact() {
+      document.getElementById('t2e-result').style.display = 'none';
+    }
+
+    function calcProfitImpact() {
+      const T = TEXTS[currentLang];
+      PI_IDS.forEach(clearError);
+      piFormError('');
+      // Prázdný start: bez výsledku a bez chyb
+      if (formAllEmpty(PI_IDS)) { hideProfitImpact(); return; }
+
+      let bad = false;
+      /** Hodnota pole, nebo null při chybě. empty = hodnota nepovinného prázdného pole; zeroKey = hláška pro nulu
+          u pole, kde 0 nedává smysl; own = vlastní hláška pro vybrané kódy formRead. */
+      const read = (id, rule, { required = false, empty = 0, zeroKey = null, own = null } = {}) => {
+        const r = formRead(id, rule);
+        if (r.state === 'empty' && !required) return empty;
+        if (r.state === 'ok' && !(zeroKey && r.value === 0)) return r.value;
+        const key = r.state === 'ok' ? zeroKey : (own && own.codes.indexOf(r.code) >= 0 ? own.key : null);
+        showError(id, key ? T[key] : formErrorText(r, rule));
+        bad = true;
+        return null;
+      };
+      const hard = read('t2e-hard', PI_RULES.amount);
+      const avoid = read('t2e-avoid', PI_RULES.amount);
+      const realPct = read('t2e-real', PI_RULES.real, { empty: 100, own: { codes: ['max'], key: 'err_t2e_real_max' } });
+      const revenue = read('t2e-revenue', PI_RULES.amount, { required: true, zeroKey: 'err_t2e_revenue_zero' });
+      const marginPct = read('t2e-margin', PI_RULES.margin, { required: true });
+      const volume = read('t2e-volume', PI_RULES.volume, { empty: null, zeroKey: 'err_t2e_volume_zero' });
+      if (formAllEmpty(['t2e-hard', 't2e-avoid'])) { showError('t2e-hard', T.err_t2e_saving_required); bad = true; }
+      // Jakákoli chyba pole: žádný částečný výsledek
+      if (bad) { hideProfitImpact(); return; }
+
+      const res = profitImpact({ revenue, marginPct, hard, avoid, realPct, volume });
+      if (res.error) {
+        if (res.error === 'exceedsCosts') piFormError(T.err_t2e_exceeds_costs);
+        hideProfitImpact();
+        return;
+      }
+      renderProfitImpact(res, { revenue, marginPct, hard, avoid, realPct, realEmpty: formAllEmpty(['t2e-real']) });
+    }
+
+    function renderProfitImpact(r, inp) {
+      const T = TEXTS[currentLang];
+      const set = (id, text) => { document.getElementById(id).textContent = text; };
+      const amt = x => formAmount(x, 0);
+      const pct = x => formAmount(x, 2) + ' %';
+      const plus = x => (x > 0 ? '+' : '');
+
+      set('t2e-result-context', fillTpl(inp.realEmpty ? T.t2e_context_default : T.t2e_context,
+        { revenue: amt(inp.revenue), margin: pct(inp.marginPct), real: formatPlainNumber(inp.realPct) }));
+      set('t2e-result-realized', amt(r.hardReal));
+      set('t2e-result-profit-before', amt(r.profitBefore));
+      set('t2e-result-profit-after', amt(r.profitAfter));
+      set('t2e-result-profit-delta', plus(r.hardReal) + amt(r.hardReal));
+      set('t2e-result-profit-pct', r.profitPct === null ? '—' : plus(r.profitPct) + pct(r.profitPct));
+      set('t2e-result-margin-before', pct(r.marginBefore));
+      set('t2e-result-margin-after', pct(r.marginAfter));
+      set('t2e-result-margin-delta', fillTpl(T.t2e_pp, { v: plus(r.marginDelta) + formAmount(r.marginDelta, 2) }));
+      document.getElementById('t2e-unit-row').hidden = r.perUnit === null;
+      set('t2e-result-unit', r.perUnit === null ? '' : formAmount(r.perUnit, 2));
+
+      const warns = [];
+      const anySaving = inp.hard > 0 || inp.avoid > 0;
+      if (r.profitBefore <= 0) warns.push(T.t2e_warn_loss);
+      if (r.exceedsProfit) warns.push(T.t2e_warn_exceeds_profit);
+      if (anySaving && inp.realPct === 0) warns.push(T.t2e_warn_real_zero);
+      // Prázdná realizace = 100 % jen pro úsporu potvrzenou controllingem; úspora z 1d je vyjednaná (review T-002 M-1, m-1).
+      // Varianta o převzaté úspoře jen dokud tvrdá úspora v poli je (review T-007 N-1).
+      if (anySaving && inp.realEmpty) warns.push(t2eXferCur && inp.hard > 0 ? T.t2e_warn_real_xfer : T.t2e_warn_real_default);
+      const warn = document.getElementById('t2e-warn');
+      warn.textContent = warns.join(' ');
+      warn.hidden = warns.length === 0;
+
+      const hasAvoid = r.avoidReal > 0;
+      document.getElementById('t2e-avoid-box').hidden = !hasAvoid;
+      document.getElementById('t2e-avoid-note').hidden = !hasAvoid;
+      // Pod 100 % je ukázaná cost avoidance už po realizaci, popisek to říká (m-5)
+      const avoidLabel = document.getElementById('t2e-avoid-label');
+      const avoidKey = inp.realPct < 100 ? 't2e_result_avoid_real' : 't2e_result_avoid';
+      avoidLabel.setAttribute('data-i18n', avoidKey);
+      avoidLabel.textContent = T[avoidKey];
+      set('t2e-result-avoid', hasAvoid ? amt(r.avoidReal) : '');
+
+      set('t2e-method-line', T.t2e_method_line);
+      set('t2e-sentence', profitSentence(r, inp));
+      set('t2e-assumptions', T.same_currency_note + ' ' + T.t2e_assumptions);
+      document.getElementById('t2e-result').style.display = 'block';
+    }
+
+    /** Věta pro vedení (bez měny, částky zkráceně). Varianty: nárůst v %, ztráta (zisk před ≤ 0), bez tvrdé úspory;
+        při realizaci pod 100 % věta říká, z jaké vyjednané částky realizovaná vychází. Výhrady, které nesmí při
+        samostatném kopírování věty zmizet: úspora nad dnešní zisk (m-4) a úspora z 1d bez vyplněné realizace (M-1).
+        Cost avoidance jako poslední věta, pod 100 % i s vyjednanou částkou (m-5). */
+    function profitSentence(r, inp) {
+      const T = TEXTS[currentLang];
+      const [m0, m1] = piMarginPair(r.marginBefore, r.marginAfter);
+      const real = inp.realPct < 100;
+      const [saving, hard] = real ? piCompactPair(r.hardReal, inp.hard) : [piCompact(r.hardReal), piCompact(inp.hard)];
+      const vars = { saving, hard, real: formatPlainNumber(inp.realPct),
+        pct: r.profitPct === null ? '' : piPct(r.profitPct), profit: piCompact(r.profitBefore), m0, m1 };
+      vars.zh = piZ(vars.hard);
+      vars.z0 = piZ(m0);
+      vars.margin = fillTpl(m0 === m1 ? T.t2e_s_margin_flat : T.t2e_s_margin, vars);
+      const key = r.hardReal === 0 ? 't2e_s_zero'
+        : (r.profitPct === null ? 't2e_s_loss' : 't2e_s_pct') + (real ? '_real' : '');
+      const parts = [fillTpl(T[key], vars)];
+      if (r.exceedsProfit) parts.push(T.t2e_s_exceeds);
+      if (r.hardReal > 0 && inp.realEmpty && t2eXferCur) parts.push(T.t2e_s_xfer_unconfirmed);
+      if (r.avoidReal > 0) {
+        const [avoid, all] = real ? piCompactPair(r.avoidReal, inp.avoid) : [piCompact(r.avoidReal), piCompact(inp.avoid)];
+        parts.push(fillTpl(real ? T.t2e_s_avoid_real : T.t2e_s_avoid,
+          { avoid, avoidAll: all, za: piZ(all), real: vars.real }));
+      }
+      return parts.join(' ');
+    }
+
+    /** Kopírovat jen větu (tlačítko vedle Kopírovat výsledek, stejná hláška). */
+    function copyProfitSentence() {
+      const el = document.getElementById('t2e-sentence');
+      return copyText(el.textContent, el).catch(() => 'selected').then(res => {
+        setCopyStatus('t2e-copy-status', res);
+        return res;
+      });
+    }
+
+    /** Načíst příklad: kontrolní příklad zadání (obrat 500 mil., marže 5 %, úspora 2 mil., realizace 100 %)
+        + cost avoidance 0,8 mil. (ubráněné zdražení 8 % z 10 mil.) + objem 50 000. */
+    function loadProfitImpactExample() {
+      PI_IDS.forEach(clearError);
+      t2eXferCur = null;
+      renderT2eXferCur();
+      xferSetNote(null);   // pole mají hodnoty příkladu, poznámka o převzetí by lhala (N-5)
+      formFill({ 't2e-hard': 2000000, 't2e-avoid': 800000, 't2e-real': 100, 't2e-revenue': 500000000, 't2e-margin': 5, 't2e-volume': 50000 });
+      calcProfitImpact();
+    }
+
+    /** Reset: prázdná pole, bez chyb, výsledku a poznámky o převzetí. Stav <details> se nemění. */
+    function resetProfitImpact() {
+      PI_IDS.forEach(id => { document.getElementById(id).value = ''; clearError(id); });
+      piFormError('');
+      t2eXferCur = null;
+      renderT2eXferCur();
+      xferSetNote(null);
+      hideProfitImpact();
+    }
+
+    function initProfitImpact() {
+      PI_IDS.forEach(id => document.getElementById(id).addEventListener('input', calcProfitImpact));
+      document.getElementById('t2e-example').addEventListener('click', loadProfitImpactExample);
+      document.getElementById('t2e-reset').addEventListener('click', resetProfitImpact);
+      document.getElementById('t2e-sentence-copy').addEventListener('click', copyProfitSentence);
+    }
+
+    /* ===== D2b: CÍL PŘENOSU – toolbox-2, nástroj 2e Dopad úspory na zisk (iter-016) ===== */
+    const XFER_SELF = 't2';
+    const XFER_DEFAULT_TOOL = '2e';
+    const XFER_UI = { note: 't2e-xfer-note', input: 't2e-xfer-input', load: 't2e-xfer-load' };
+    const XFER_ROUTES = {
+      't1-1d>t2-2e': {
+        tool: '2e', source: 'xfer_src_t1_1d', after: xferAfterT2e,
+        fields: {
+          saving: { id: 't2e-hard', type: 'num', min: 0, max: 1e15, required: true, label: 'xfer_f_saving' },
+          cur:    { type: 'enum', values: ['CZK', 'EUR', 'USD', 'GBP', 'CHF', 'JPY', 'PLN'], required: true, label: 'xfer_currency' },
+        },
+      },
+    };
+    let t2eXferCur = null;   // měna převzaté úspory (jen do poznámky; 2e měnu nemá)
+
+    /** Poznámka o měně převzaté úspory; kód měny je z whitelistu XFER_ROUTES, text z TEXTS. */
+    function renderT2eXferCur() {
+      const el = document.getElementById('t2e-xfer-cur');
+      el.textContent = t2eXferCur ? TEXTS[currentLang].t2e_xfer_cur.replace('{cur}', () => t2eXferCur) : '';
+      el.hidden = !t2eXferCur;
+    }
+
+    /** Úspora z 1d je v poli Tvrdá úspora. Počítá se hned jen tehdy, když už je vyplněný obrat nebo marže,
+        jinak by po příchodu svítily chyby u prázdných povinných polí. */
+    function xferAfterT2e(fields) {
+      const cur = fields.find(f => f.key === 'cur');
+      t2eXferCur = cur ? cur.value : null;
+      renderT2eXferCur();
+      if (!formAllEmpty(['t2e-revenue', 't2e-margin'])) calcProfitImpact();
+    }
+
+    /* ===== D2b: CÍL PŘENOSU – obsluha (stejná v toolbox-1, toolbox-2 a toolbox-6) ===== */
+    let xferNoteState = null;   // { key, vars, error } poslední poznámky, aby ji přepnutí jazyka přeložilo
+
+    function xferRenderNote() {
+      const el = document.getElementById(XFER_UI.note);
+      if (!el) return;
+      if (!xferNoteState) { el.textContent = ''; el.hidden = true; return; }
+      const T = TEXTS[currentLang], v = xferNoteState.vars;
+      el.textContent = T[xferNoteState.key].replace(/\{(source|target|field|cur)\}/g, (m, k) => (k === 'cur' ? v.cur : T[v[k]]) || m);
+      el.classList.toggle('xfer-error', xferNoteState.error);
+      el.hidden = false;
+    }
+
+    /** → false při chybě, true při převzetí. */
+    function xferSetNote(key, vars, error) {
+      xferNoteState = key ? { key, vars: vars || {}, error: !!error } : null;
+      xferRenderNote();
+      return !error;
+    }
+
+    /** Chyba xferParse / xferTakeCookie / xferCheck → [klíč poznámky, proměnné]. Názvy jen z TEXTS. */
+    function xferErrorNote(err, payload) {
+      const route = payload && xferHas(XFER_ROUTES, payload.from + '>' + payload.to) ? XFER_ROUTES[payload.from + '>' + payload.to] : null;
+      const field = route && err.key && xferHas(route.fields, err.key) ? route.fields[err.key].label : 'xfer_field_unknown';
+      switch (err.error) {
+        case 'otherFile': return ['xfer_err_otherFile', { target: 'xfer_toolbox_' + payload.to.slice(0, 2) }];
+        case 'unknownKey': case 'missing': case 'badValue': return ['xfer_err_value', { field }];
+        case 'range': return ['xfer_err_range', { field }];
+        case 'empty': case 'tooLarge': case 'version': case 'badRoute': case 'expired': return ['xfer_err_' + err.error, {}];
+        default: return ['xfer_err_badJson', {}];   // badJson, badValues
+      }
+    }
+
+    /** { payload } | { error } → whitelist, zápis vše-nebo-nic, výpočet nástroje, aktivace tabu, poznámka.
+        Aktivovaný tab se zapíše do kotvy #tool= (replaceState), aby obnovení stránky zůstalo na stejném nástroji. */
+    function xferReceive(r) {
+      if (!r) return false;
+      const fail = (err, payload) => {
+        activateToolById(XFER_DEFAULT_TOOL, { focus: false, remember: true });
+        const [key, vars] = xferErrorNote(err, payload);
+        return xferSetNote(key, vars, true);
+      };
+      if (r.error) return fail(r, null);
+      const c = xferCheck(r.payload, XFER_ROUTES, XFER_SELF);
+      if (c.error) return fail(c, r.payload);
+      // D2b: true zaškrtne, false nechá pole, jak je (vložená data neodškrtnou signál zaškrtnutý ručně)
+      const apply = c.fields.filter(f => !(f.type === 'bool' && f.value === false));
+      if (!xferApply(apply, currentLang)) return fail({ error: 'badRoute' }, r.payload);
+      c.route.after(c.fields);
+      activateToolById(c.route.tool, { focus: false, remember: true });
+      const invalid = c.fields.some(f => f.id && document.getElementById(f.id).getAttribute('aria-invalid') === 'true');
+      const noneTrue = c.fields.every(f => f.type === 'bool') && !c.fields.some(f => f.value === true);
+      return xferSetNote(invalid ? 'xfer_ok_invalid' : noneTrue ? 'xfer_ok_none' : 'xfer_ok', { source: c.route.source }, false);
+    }
+
+    /** Tlačítko Načíst u „Vložit data z jiného nástroje“ (fallback bez cookie). */
+    function xferPasteLoad() {
+      return xferReceive(xferParse(document.getElementById(XFER_UI.input).value));
+    }
+
+    /** Poslední krok inicializace (po routeru): tlačítko Načíst a jednorázové převzetí cookie. */
+    function xferBoot() {
+      document.getElementById(XFER_UI.load).addEventListener('click', xferPasteLoad);
+      return xferReceive(xferTakeCookie(XFER_SELF));
+    }
 
     /** Kód chyby (parseNumEx, vatSplit) → hláška v aktuálním jazyce. */
     function numErrorText(code) {
@@ -3153,10 +3923,8 @@
       // Interpretační věta – největší složka
       const topItem = nonZeroItems.reduce((a, b) => a.value >= b.value ? a : b);
       const topPct  = fixedDec(((topItem.value / total) * 100), 1);
-      let interp = T.t2c_interp
-        .replace('{total}',  formatCurrency(total, 2))
-        .replace('{top}',    topItem.name)
-        .replace('{topPct}', topPct);
+      // T-006 iter-016: jeden průchod fillTpl, název se vloží doslova ($& ani {currency} v něm se nevyhodnotí)
+      let interp = T.t2c_interp;
 
       // T2-7: rozdíl nabídky proti modelu
       const offerRow = document.getElementById('t2c-offer-row');
@@ -3181,7 +3949,8 @@
         shouldcostLast = null;
       }
 
-      document.getElementById('t2c-interpretation').textContent = interp.replace(/\{currency\}/g, sym);
+      document.getElementById('t2c-interpretation').textContent =
+        fillTpl(interp, { total: formatCurrency(total, 2), top: topItem.name, topPct, currency: sym });
 
       // Zobrazit result box
       document.getElementById('t2c-result').style.display = 'block';
@@ -3583,20 +4352,14 @@
 
       const interpKey = isCzk ? 't2d_interp' : 't2d_interp_pct';
       const currSym2d = CURRENCY_CONFIG[currentCurrency].symbol;
-      let interp = T[interpKey]
-        .replace('{count}', items.length)
-        .replace('{components}', countForm(items.length, T.t2d_components))
-        .replace('{top}',   topItem.name)
-        .replace('{topPct}', topPctVal)
-        .replace(/\{currency\}/g, currSym2d);
-      if (isCzk) {
-        interp = interp.replace('{total}', formatCurrency(total, 0));
-      }
+      // T-006 iter-016: název je text od uživatele, proto jeden průchod fillTpl (funkční náhrada); $&, $' ani {topPct} v názvu se nevyhodnotí
+      const interpVars = { count: items.length, components: countForm(items.length, T.t2d_components),
+        top: topItem.name, topPct: topPctVal, currency: currSym2d };
+      if (isCzk) interpVars.total = formatCurrency(total, 0);
+      let interp = fillTpl(T[interpKey], interpVars);
       if (withAmounts) {
-        interp += T.t2d_interp_offer
-          .replace('{offer}', formatCurrency(offer, 2))
-          .replace('{amount}', formatCurrency(amounts[items.indexOf(topItem)], 2))
-          .replace(/\{currency\}/g, currSym2d);
+        interp += fillTpl(T.t2d_interp_offer, { offer: formatCurrency(offer, 2),
+          amount: formatCurrency(amounts[items.indexOf(topItem)], 2), currency: currSym2d });
       }
       document.getElementById('t2d-interpretation').textContent = interp;
 
@@ -3803,7 +4566,10 @@
         if (vEl) { vEl.placeholder = T.t2d_row_value_ph; vEl.setAttribute('aria-label', t2dRowAria(i).value); }
       }
 
+      renderT2eXferCur();
+      xferRenderNote();
       refreshShownResults();   // Q2: zobrazené výsledky a vysvětlení v novém jazyce
+      refreshCopyStatuses();   // QA iter-016 Q2: hláška kopírování v novém jazyce
     }
 
     /* ===== CURRENCY FUNCTIONS ===== */
@@ -3833,7 +4599,7 @@
 
     /** Přepočítá jen nástroje, jejichž výsledek je zobrazený (po změně jazyka nebo měny; prázdný formulář nehlásí chyby). */
     function refreshShownResults() {
-      [['t2a-result', calcTco], ['t2b-result', calcTargetPrice], ['t2c-result', calcShouldcost], ['t2d-result', calcBreakdown]].forEach(([id, calc]) => {
+      [['t2a-result', calcTco], ['t2b-result', calcTargetPrice], ['t2c-result', calcShouldcost], ['t2d-result', calcBreakdown], ['t2e-result', calcProfitImpact]].forEach(([id, calc]) => {
         if (document.getElementById(id).style.display === 'block') calc();
       });
     }
@@ -3937,11 +4703,13 @@
     initLangSwitcher();
     initBreakdown();
     initTco();
+    initProfitImpact();
     setLang('cs');
     setCurrency('CZK');
     initCopyResults();
     initRouter();
     xferSourceInit();
+    xferBoot();
   </script>
 </body>
 </html>

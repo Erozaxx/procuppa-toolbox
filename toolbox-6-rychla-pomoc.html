@@ -1227,7 +1227,7 @@
     const XFER_MAX_BYTES = 1024;   // délka zakódované hodnoty cookie
     const XFER_MAX_PASTE = 2000;   // znaků ve vkládacím poli
     const XFER_MAX_DP = 6;         // desetinná místa čísla v payloadu
-    const XFER_ID = /^t([1-6])-\1[a-d]$/;
+    const XFER_ID = /^t([1-6])-\1[a-f]$/;
     const xferHas = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
     /** Adresář cesty URL: '/procuppa-toolbox/toolbox-2-naklady.html' → '/procuppa-toolbox/'. Nečitelná cesta → '/'. */

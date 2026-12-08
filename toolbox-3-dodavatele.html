@@ -2256,7 +2256,7 @@
     const XFER_MAX_BYTES = 1024;   // délka zakódované hodnoty cookie
     const XFER_MAX_PASTE = 2000;   // znaků ve vkládacím poli
     const XFER_MAX_DP = 6;         // desetinná místa čísla v payloadu
-    const XFER_ID = /^t([1-6])-\1[a-d]$/;
+    const XFER_ID = /^t([1-6])-\1[a-f]$/;
     const xferHas = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
     /** Adresář cesty URL: '/procuppa-toolbox/toolbox-2-naklady.html' → '/procuppa-toolbox/'. Nečitelná cesta → '/'. */
@@ -2490,7 +2490,7 @@
       return { rf09: alts === 0 && criticality >= 4 };
     }
 
-    /* ===== D2b: ZDROJ PŘENOSU – obsluha (stejná v toolbox-2 a toolbox-3) =====
+    /* ===== D2b: ZDROJ PŘENOSU – obsluha (stejná v toolbox-1, toolbox-2 a toolbox-3) =====
        Prvky s prefixem nástroje p: <p>-xfer (blok), -xfer-btn (odkaz „Přenést do …“), -xfer-hint, -xfer-status,
        -xfer-fallback (<details>), -xfer-json (readonly textarea), -xfer-copy. Hodnoty jdou z výsledku výpočtu,
        nikdy z textu v DOM. */
