@@ -3562,9 +3562,13 @@
       const dateStr   = document.getElementById('t1c-date').value;       // 'YYYY-MM-DD' z input[type=date]
       const direction = document.querySelector('input[name="t1c-dir"]:checked').value; // 'to-czk' | 'from-czk'
 
-      // Vyčistit předchozí chyby
+      // Výsledek patří jen tomuto výpočtu: skryje se hned a ukáže ho až úspěšný přepočet,
+      // takže chyba v poli, výpadek ČNB ani přepnutí jazyka nenechají na stránce výsledek ze starých hodnot.
+      document.getElementById('t1c-result').style.display = 'none';
+      // Vyčistit předchozí chyby všech tří polí, zůstane jen chyba z tohoto výpočtu
       clearError('t1c-amount');
       clearError('t1c-date');
+      clearError('t1c-manual-rate');
       document.getElementById('t1c-cnb-error').classList.remove('visible');
       document.getElementById('t1c-cnb-error').textContent = '';
 
@@ -3586,7 +3590,6 @@
 
       // T1-5: vyplněný vlastní kurz přebije ČNB, bez síťového dotazu
       const manualRaw = document.getElementById('t1c-manual-rate').value;
-      clearError('t1c-manual-rate');
       document.getElementById('t1c-manual-warn').style.display = 'none';
       if (parseNumEx(manualRaw).error !== 'empty') {
         const errRate = validateNumeric(manualRaw, { required: true, allowNegative: false });

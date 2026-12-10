@@ -1707,11 +1707,18 @@
         t3b_recom_low_critical: 'Celkové skóre je nízké, ale kritický spouštěč výše vyžaduje opatření: zajistěte překlenutí výpadku a připravte nezávislý zdroj.',
 
         // Red flag labels pro každý faktor
-        t3b_flag_suppliers:   'Jediný dodavatel nebo malý počet (vysoká koncentrace)',
-        t3b_flag_region:      'Region s vyšším geopolitickým nebo logistickým rizikem',
-        t3b_flag_criticality: 'Vysoká kritičnost komodity pro výrobu nebo provoz',
-        t3b_flag_logistics:   'Náročná logistika zvyšuje pravděpodobnost výpadku',
-        t3b_flag_singlesource:'Přímá závislost na jednom zdroji bez alternativy',
+        // Text red flagu podle zvolené volby (klíč v RISK_FACTORS[i].flags), ne jeden pro celý faktor
+        t3b_flag_suppliers_1:   'Jediný dodavatel (vysoká koncentrace)',
+        t3b_flag_suppliers_2_3: 'Jen 2–3 dodavatelé (zvýšená koncentrace)',
+        t3b_flag_region_high:   'Region s vysokým rizikem (nestabilní)',
+        t3b_flag_region_mid:    'Region se zvýšeným geopolitickým nebo logistickým rizikem',
+        t3b_flag_crit_5:        'Kritická komodita (kritičnost 5 z 5)',
+        t3b_flag_crit_4:        'Vysoká kritičnost komodity (4 z 5)',
+        t3b_flag_crit_3:        'Střední kritičnost komodity (3 z 5)',
+        t3b_flag_crit_2:        'Mírně zvýšená kritičnost komodity (2 z 5)',
+        t3b_flag_log_high:      'Náročná logistika zvyšuje pravděpodobnost výpadku',
+        t3b_flag_log_mid:       'Středně náročná logistika',
+        t3b_flag_singlesource:  'Přímá závislost na jednom zdroji bez alternativy',
 
         // Nástroj 3c: Závislost na dodavateli
         t3c_title: 'Míra závislosti na dodavateli',
@@ -1742,8 +1749,12 @@
         t3c_dep_high:  'Vysoká závislost',
 
         t3c_recom_low:  'Závislost je přijatelná. Udržujte aktuální seznam alternativ.',
-        t3c_recom_mid:  'Zvažte rozšíření základny dodavatelů. Podíl {spend}% je nad doporučenou úrovní.',
+        t3c_recom_mid:  'Zvažte rozšíření základny dodavatelů. Podíl {spend} % je nad doporučenou úrovní 40 %.',
+        t3c_recom_mid_share_ok: 'Zvažte rozšíření základny dodavatelů. Podíl {spend} % doporučenou úroveň 40 % nepřekračuje. Co závislost zvyšuje, ukazují složky indexu.',
         t3c_recom_high: 'Závislost je kritická. Okamžitě diverzifikujte: hledejte min. 2 alternativy, snižte podíl spendu pod 40 %.',
+        t3c_recom_high_share: 'Závislost je kritická. Okamžitě diverzifikujte: snižte podíl spendu pod 40 % (teď {spend} %).',
+        t3c_recom_high_alts: 'Závislost je kritická. Okamžitě diverzifikujte: hledejte min. 2 alternativy. Podíl {spend} % doporučenou úroveň 40 % nepřekračuje.',
+        t3c_recom_high_other: 'Závislost je kritická. Podíl {spend} % doporučenou úroveň 40 % nepřekračuje a alternativy jsou aspoň 2. Zkraťte dobu náhrady nebo zajistěte překlenutí výpadku.',
 
         t3c_interp: 'Index závislosti {index}/100 — {level}.',
 
@@ -2027,11 +2038,17 @@
         t3b_recom_high: 'Immediately audit your supply chain and identify alternatives.',
         t3b_recom_low_critical: 'The overall score is low, but the critical trigger above requires action: secure a way to bridge an outage and prepare an independent source.',
 
-        t3b_flag_suppliers:   'Sole or very few suppliers (high concentration)',
-        t3b_flag_region:      'Region with elevated geopolitical or logistics risk',
-        t3b_flag_criticality: 'High commodity criticality for production or operations',
-        t3b_flag_logistics:   'Complex logistics increases likelihood of disruption',
-        t3b_flag_singlesource:'Direct single-source dependency with no alternative',
+        t3b_flag_suppliers_1:   'Sole supplier (high concentration)',
+        t3b_flag_suppliers_2_3: 'Only 2–3 suppliers (elevated concentration)',
+        t3b_flag_region_high:   'High-risk region (unstable)',
+        t3b_flag_region_mid:    'Region with elevated geopolitical or logistics risk',
+        t3b_flag_crit_5:        'Critical commodity (criticality 5 of 5)',
+        t3b_flag_crit_4:        'High commodity criticality (4 of 5)',
+        t3b_flag_crit_3:        'Medium commodity criticality (3 of 5)',
+        t3b_flag_crit_2:        'Slightly elevated commodity criticality (2 of 5)',
+        t3b_flag_log_high:      'Complex logistics increases likelihood of disruption',
+        t3b_flag_log_mid:       'Moderately complex logistics',
+        t3b_flag_singlesource:  'Direct single-source dependency with no alternative',
 
         // Tool 3c: Supplier dependency
         t3c_title: 'Supplier dependency score',
@@ -2062,8 +2079,12 @@
         t3c_dep_high: 'High dependency',
 
         t3c_recom_low:  'Dependency is acceptable. Keep an up-to-date list of alternatives.',
-        t3c_recom_mid:  'Consider expanding the supplier base. A share of {spend}% is above the recommended level.',
-        t3c_recom_high: 'Dependency is critical. Diversify immediately: find at least 2 alternatives and reduce spend share below 40 %.',
+        t3c_recom_mid:  'Consider expanding the supplier base. A share of {spend}% is above the recommended level of 40%.',
+        t3c_recom_mid_share_ok: 'Consider expanding the supplier base. A share of {spend}% does not exceed the recommended level of 40%. The index components show what drives the dependency.',
+        t3c_recom_high: 'Dependency is critical. Diversify immediately: find at least 2 alternatives and reduce spend share below 40%.',
+        t3c_recom_high_share: 'Dependency is critical. Diversify immediately: reduce spend share below 40% (now {spend}%).',
+        t3c_recom_high_alts: 'Dependency is critical. Diversify immediately: find at least 2 alternatives. A share of {spend}% does not exceed the recommended level of 40%.',
+        t3c_recom_high_other: 'Dependency is critical. A share of {spend}% does not exceed the recommended level of 40% and there are at least 2 alternatives. Shorten the replacement time or secure a way to bridge an outage.',
 
         t3c_interp: 'Dependency index {index}/100 — {level}.',
 
@@ -3281,16 +3302,15 @@
        NÁSTROJ 3b: RISK CHECKER
        =========================================================== */
 
-    // Lookup tabulka: bodové hodnoty dle architektury sekce 4.2
-    // Každý faktor: { elementId, flagKey, getValue }
-    // getValue vrací { points, flagKey } – nebo null pokud flag není aktivní
+    // Faktory v pořadí panelu: id výběru a klíč red flagu pro každou volbu s body > 0 (body = hodnota volby).
+    // Text red flagu říká, co uživatel zvolil, slabší volba nemá text silnější volby.
 
     const RISK_FACTORS = [
-      { id: 't3b-suppliers',    flagKey: 't3b_flag_suppliers'    },
-      { id: 't3b-region',       flagKey: 't3b_flag_region'       },
-      { id: 't3b-criticality',  flagKey: 't3b_flag_criticality'  },
-      { id: 't3b-logistics',    flagKey: 't3b_flag_logistics'    },
-      { id: 't3b-singlesource', flagKey: 't3b_flag_singlesource' },
+      { id: 't3b-suppliers',    flags: { 30: 't3b_flag_suppliers_1', 15: 't3b_flag_suppliers_2_3' } },
+      { id: 't3b-region',       flags: { 25: 't3b_flag_region_high', 12: 't3b_flag_region_mid' } },
+      { id: 't3b-criticality',  flags: { 20: 't3b_flag_crit_5', 15: 't3b_flag_crit_4', 10: 't3b_flag_crit_3', 5: 't3b_flag_crit_2' } },
+      { id: 't3b-logistics',    flags: { 15: 't3b_flag_log_high', 8: 't3b_flag_log_mid' } },
+      { id: 't3b-singlesource', flags: { 10: 't3b_flag_singlesource' } },
     ];
 
     /**
@@ -3373,7 +3393,7 @@
 
       // Red flags: zodpovězené faktory s body > 0, seřazené sestupně dle bodů
       const activeFlags = RISK_FACTORS
-        .map((f, i) => ({ points: points[i], flagKey: f.flagKey }))
+        .map((f, i) => ({ points: points[i], flagKey: f.flags[points[i]] }))
         .filter(f => f.points !== null && f.points > 0)
         .sort((a, b) => b.points - a.points);
 
@@ -3487,10 +3507,15 @@
 
       // Vyhodnocení
       let depLevel, badgeClass, recomKey;
+      // Doporučení radí jen to, co zadané hodnoty nesplňují: zobrazený celý podíl (totéž číslo jako ve větě) proti 40 %
+      // a počet alternativ proti 2. Obě čísla už ve větách jsou, nový práh nevzniká.
+      const shareOver = Number(spendShare.toFixed(0)) > 40;
+      const altsLow = alternatives < 2;
       if (indexRounded >= 60) {
-        depLevel = T.t3c_dep_high; badgeClass = 'danger';  recomKey = 't3c_recom_high';
+        depLevel = T.t3c_dep_high; badgeClass = 'danger';
+        recomKey = shareOver ? (altsLow ? 't3c_recom_high' : 't3c_recom_high_share') : (altsLow ? 't3c_recom_high_alts' : 't3c_recom_high_other');
       } else if (indexRounded >= 30) {
-        depLevel = T.t3c_dep_mid;  badgeClass = 'warning'; recomKey = 't3c_recom_mid';
+        depLevel = T.t3c_dep_mid;  badgeClass = 'warning'; recomKey = shareOver ? 't3c_recom_mid' : 't3c_recom_mid_share_ok';
       } else {
         depLevel = T.t3c_dep_low;  badgeClass = 'success'; recomKey = 't3c_recom_low';
       }
